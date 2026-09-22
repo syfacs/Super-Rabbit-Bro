@@ -1,0 +1,12 @@
+add PowerUpController, PowerUp, powerUpTypes
+make parallax scrolling background compatible with image file types
+add spritesheet to actions for entity and player (animations)
+add a timer
+add a restart button (R to restart)
+make sure game is mobile compatible
+add the mario death effect (screen goes dark, then the game over text appears)
+
+fix physics, somethimes you slip off a fast moving platform when you get close to the edge
+
+
+fix sprite sheet controller
