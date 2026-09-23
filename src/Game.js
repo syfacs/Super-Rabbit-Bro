@@ -207,7 +207,7 @@ export class Game {
             this.player.updateState(this.state);
             this.player.updateAnimation(PLAYER_ANIMATIONS);
             this.player.y += this.player.vy;
-            this.player.deathRotation += 0.4;
+            this.player.deathRotation += 0.15;
             this.deathEffectTimer += 16.67;
             if (this.deathEffectTimer >= this.deathEffectDuration + this.gameOverDelay) this.finishDeathSequence();
         }
