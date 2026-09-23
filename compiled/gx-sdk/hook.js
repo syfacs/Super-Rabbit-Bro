@@ -1,3 +1,4 @@
+import { GAME_STATES } from "../config/constants.js";
 import { callToAsync, updateLeaderboard } from "./utils.js";
 export class GX_SDK_HOOKER {
     static isNewGame = true;
@@ -19,6 +20,8 @@ export class GX_SDK_HOOKER {
             this.isNewGame = false;
             return;
         }
+        if (this.gameInstance.state === GAME_STATES.DYING || this.gameInstance.state === GAME_STATES.GAMEOVER)
+            return;
         callToAsync(() => {
             updateLeaderboard(this.username, this.gameInstance.score, this.gameInstance.coinsCollected, this.gameInstance.currentLevel, this.gameInstance.playerStats.health, this.gameInstance.getElapsedTime());
         });
