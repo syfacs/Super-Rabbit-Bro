@@ -28,3 +28,9 @@ export async function updateLeaderboard(username, score, coinsCollected, level, 
         alert("Faild to update leaderboard! Your score will not be saved!");
     }
 }
+export function randomChance(min, max) {
+    const minCeiled = Math.ceil(min);
+    const maxFloored = Math.floor(max);
+    // The maximum is inclusive and the minimum is inclusive
+    return Math.floor(Math.random() * (maxFloored - minCeiled + 1)) + minCeiled;
+}

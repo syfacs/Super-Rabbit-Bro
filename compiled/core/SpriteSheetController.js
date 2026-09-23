@@ -47,27 +47,33 @@ export class SpriteSheetController {
     getImage(assets) {
         const frame = this.getFrame();
         if (!frame)
-            return null;
+            return {};
         if (typeof frame === 'string') {
-            return assets?.[frame] ?? null;
+            return { image: assets?.[frame] ?? null };
         }
+        else if (typeof frame !== "object")
+            return {};
         return frame;
     }
     hasRenderableFrame(assets) {
-        const image = this.getImage(assets);
+        const { image } = this.getImage(assets);
         return Boolean(image && image.complete && image.naturalWidth > 0 && image.naturalHeight > 0);
     }
     draw(ctx, assets, x, y, width, height, { flipX = false, rotation = 0 } = {}) {
-        const image = this.getImage(assets);
+        const options = this.getImage(assets);
+        const { image } = options;
         if (!image || !image.complete || !image.naturalWidth || !image.naturalHeight)
             return false;
+        const { addRotation = 0, rotation: overwriteRotation, width: overwriteWidth, height: overwriteHeight, } = options;
+        const cwidth = overwriteWidth ?? width;
+        const cheight = overwriteHeight ?? height;
         ctx.save();
-        ctx.translate(x + width / 2, y + height / 2);
+        ctx.translate(x + cwidth / 2, y + cheight / 2);
         if (rotation)
-            ctx.rotate(rotation);
+            ctx.rotate((overwriteRotation ?? rotation) + addRotation);
         if (flipX)
             ctx.scale(-1, 1);
-        ctx.drawImage(image, -width / 2, -height / 2, width, height);
+        ctx.drawImage(image, -cwidth / 2, -cheight / 2, cwidth, cheight);
         ctx.restore();
         return true;
     }

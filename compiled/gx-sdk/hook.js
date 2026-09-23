@@ -1,5 +1,5 @@
 import { GAME_STATES } from "../config/constants.js";
-import { callToAsync, updateLeaderboard } from "./utils.js";
+import { callToAsync, randomChance, updateLeaderboard } from "./utils.js";
 export class GX_SDK_HOOKER {
     static isNewGame = true;
     static username;
@@ -28,5 +28,10 @@ export class GX_SDK_HOOKER {
     }
     static gameLoadLevelEvent() {
         this.gameStartEvent();
+    }
+    static invokeEasterEgg() {
+        if (randomChance(1, 1000) == 1) {
+            this.gameInstance.ui.title.innerHTML = "I am depressed";
+        }
     }
 }

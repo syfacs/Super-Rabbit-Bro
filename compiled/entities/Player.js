@@ -99,7 +99,7 @@ export class Player {
         if (game.state === 'DYING' || game.state === 'GAMEOVER')
             return;
         if (this.y > game.camera.y + game.height)
-            this.y = game.height;
+            this.y = game.camera.y + game.height;
         this.health = 0;
         this.setState(PLAYER_STATES.DYING);
         game.beginDeathSequence();

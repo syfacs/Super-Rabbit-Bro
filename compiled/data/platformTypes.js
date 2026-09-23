@@ -11,7 +11,7 @@ export const PLATFORM_ATTRIBUTES_DATA = Object.freeze({
         collision: 'solid',
     },
     [PLATFORM_ATTRIBUTES.ICE]: {
-        collision: null,
+        collision: 'solid',
         friction: 0.985,
         subFriction: 0.985,
         logic(platform, context) {
