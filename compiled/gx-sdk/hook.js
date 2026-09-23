@@ -1,0 +1,29 @@
+import { callToAsync, updateLeaderboard } from "./utils.js";
+export class GX_SDK_HOOKER {
+    static isNewGame = true;
+    static username;
+    static gameInstance;
+    static gameCreateEvent(game) {
+        while (true) {
+            var input = prompt("Please enter your username");
+            if (input === null || input.trim() === null)
+                continue;
+            this.username = input;
+            this.gameInstance = game;
+            this.gameInstance.run();
+            break;
+        }
+    }
+    static gameStartEvent() {
+        if (this.isNewGame == true) {
+            this.isNewGame = false;
+            return;
+        }
+        callToAsync(() => {
+            updateLeaderboard(this.username, this.gameInstance.score, this.gameInstance.coinsCollected, this.gameInstance.currentLevel, this.gameInstance.getElapsedTime());
+        });
+    }
+    static gameLoadLevelEvent() {
+        this.gameStartEvent();
+    }
+}

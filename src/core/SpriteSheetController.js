@@ -66,8 +66,6 @@ export class SpriteSheetController {
         const image = this.getImage(assets);
         if (!image || !image.complete || !image.naturalWidth || !image.naturalHeight) return false;
 
-        console.log(image);
-
         ctx.save();
         ctx.translate(x + width / 2, y + height / 2);
         if (rotation) ctx.rotate(rotation);
