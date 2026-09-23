@@ -10,3 +10,7 @@ fix physics, somethimes you slip off a fast moving platform when you get close t
 
 
 fix sprite sheet controller
+
+
+-- new:
+fix timer not showing when you die or beat the game
