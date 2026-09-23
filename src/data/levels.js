@@ -37,7 +37,8 @@ export const LEVELS = Object.freeze({
         bounds: { minX: 0, maxX: 4500, minY: 0, maxY: 800 },
         spawn: { x: 150, y: 500 },
         platforms: [
-            platform(-100, 600, 1200, 400, PLATFORM_TYPES.GRASS),
+            platform(200, 540, 200, 40, PLATFORM_TYPES.GRASS, { vx: 0, vy: 0.1, minY: 500, maxY: 540 }),
+            platform(-100, 600, 1200, 400, PLATFORM_TYPES.GRASS, null, [PLATFORM_ATTRIBUTES.ICE]),
             platform(1300, 500, 200, 500, PLATFORM_TYPES.GRASS),
             platform(1700, 400, 200, 600, PLATFORM_TYPES.GRASS),
             platform(2100, 600, 200, 400, PLATFORM_TYPES.GRASS),

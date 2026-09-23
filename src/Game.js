@@ -36,8 +36,8 @@ export class Game {
         this.gameOverDelay = 1000;
         this.timerStartedAt = 0;
         this.elapsedTime = 0;
-        this.initialLevel = 5;
-        this.playerStats = { max_health: 5, health: 5 };
+        this.initialLevel = 1;
+        this.playerStats = { max_health: 1, health: 1 };
 
         this.input = new Input();
         this.audio = new AudioManager();
@@ -151,9 +151,6 @@ export class Game {
     getElapsedTime() {
         if (!this.timerStartedAt) return this.elapsedTime;
         if (this.state === GAME_STATES.START) return 0;
-        if (this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.TRANSITION || this.state === GAME_STATES.DYING) {
-            return this.elapsedTime + (performance.now() - this.timerStartedAt);
-        }
         return this.elapsedTime;
     }
 
@@ -185,6 +182,10 @@ export class Game {
 
     update() {
         if (this.input.consume('restart')) this.restartLevel();
+
+        if ((this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.TRANSITION) && this.state !== GAME_STATES.DYING) {
+            this.elapsedTime = (performance.now() - this.timerStartedAt);
+        }
 
         if (this.state === GAME_STATES.PLAYING) {
             this.playerController.update(this.player, this);
@@ -259,17 +260,39 @@ export class Game {
     drawDeathEffect() {
         if (this.state !== GAME_STATES.DYING && this.deathEffectTimer <= 0) return;
         const ctx = this.ctx;
+        
+        // Calculate progress (0 to 1)
         const progress = Math.min(1, this.deathEffectTimer / this.deathEffectDuration);
-        const maxRadius = Math.hypot(this.width, this.height) * 0.75;
-        const radius = Math.max(0, maxRadius * progress);
-        const centerX = this.player.x + this.player.width / 2 - this.camera.x;
-        const centerY = this.player.y + this.player.height / 2 - this.camera.y;
+        
+        // Ensure the starting circle is big enough to cover the screen corners 
+        const maxRadius = Math.hypot(this.width, this.height); 
+        
+        // FIX 1: Multiply by (1 - progress) so it shrinks from maxRadius down to 0
+        // Note: If your timer counts DOWN instead of UP, change (1 - progress) back to just (progress)
+        const radius = Math.max(0, maxRadius * (1 - progress));
+        
+        // Calculate the player's position relative to the screen/camera
+        const centerX = (this.player.x + this.player.width / 2) - this.camera.x;
+        const centerY = (this.player.y + this.player.height / 2) - this.camera.y;
 
         ctx.save();
+        
+        // FIX 2: Reset the canvas transform. 
+        // This ignores any camera translations applied earlier in your render loop,
+        // ensuring the black rectangle perfectly covers the screen and the circle centers properly.
+        ctx.setTransform(1, 0, 0, 1, 0, 0); 
+        // (Note: you can also use ctx.resetTransform() if you don't need to support very old browsers)
+
         ctx.fillStyle = '#000';
         ctx.beginPath();
+        
+        // Draw the screen-sized black rectangle
         ctx.rect(0, 0, this.width, this.height);
+        
+        // Cut out the circle (the 'true' argument draws it counter-clockwise, 
+        // which combined with 'evenodd' creates the transparent hole)
         ctx.arc(centerX, centerY, radius, 0, Math.PI * 2, true);
+        
         ctx.fill('evenodd');
         ctx.restore();
     }
