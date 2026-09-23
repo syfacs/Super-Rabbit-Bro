@@ -13,7 +13,6 @@ import { WorldController } from './controllers/WorldController.js';
 import { PhysicsController } from './controllers/PhysicsController.js';
 import { UIController } from './controllers/UIController.js';
 import { BackgroundRenderer } from './render/BackgroundRenderer.js';
-import { GX_SDK_HOOKER } from './gx-sdk/hook.js';
 
 export class Game {
     constructor(canvas) {
@@ -68,7 +67,6 @@ export class Game {
     }
 
     startOrRestart() {
-        GX_SDK_HOOKER.gameStartEvent()
         this.audio.init();
         this.ui.hideOverlay();
         this.score = 0;
@@ -96,8 +94,6 @@ export class Game {
 
     loadLevel(levelNumber) {
         if (!LEVELS[levelNumber]) return;
-        GX_SDK_HOOKER.gameLoadLevelEvent()
-
         const definition = getLevelDefinition(levelNumber);
         this.currentLevel = levelNumber;
         this.particles.clear();
