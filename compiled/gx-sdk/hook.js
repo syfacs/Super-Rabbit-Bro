@@ -20,7 +20,7 @@ export class GX_SDK_HOOKER {
             return;
         }
         callToAsync(() => {
-            updateLeaderboard(this.username, this.gameInstance.score, this.gameInstance.coinsCollected, this.gameInstance.currentLevel, this.gameInstance.getElapsedTime());
+            updateLeaderboard(this.username, this.gameInstance.score, this.gameInstance.coinsCollected, this.gameInstance.currentLevel, this.gameInstance.playerStats.health, this.gameInstance.getElapsedTime());
         });
     }
     static gameLoadLevelEvent() {

@@ -28,11 +28,12 @@ export class GX_SDK_HOOKER {
         this.gameInstance.score,
         this.gameInstance.coinsCollected,
         this.gameInstance.currentLevel,
+        this.gameInstance.playerStats.health,
         this.gameInstance.getElapsedTime(),
       );
     });
   }
-  
+
   public static gameLoadLevelEvent() {
     this.gameStartEvent();
   }

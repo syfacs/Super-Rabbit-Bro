@@ -9,6 +9,7 @@ export async function updateLeaderboard(
   score: number,
   coinsCollected: number,
   level: number,
+  health: number,
   time: EpochTimeStamp,
 ) {
   try {
@@ -22,6 +23,7 @@ export async function updateLeaderboard(
         score: score,
         coins: coinsCollected,
         time: time,
+        health: health,
         level: level,
       }),
     }).then(async (r) => {

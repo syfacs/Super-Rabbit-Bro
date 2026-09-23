@@ -3,7 +3,7 @@ export function callToAsync(callable, ...args) {
         await callable(...args);
     })();
 }
-export async function updateLeaderboard(username, score, coinsCollected, level, time) {
+export async function updateLeaderboard(username, score, coinsCollected, level, health, time) {
     try {
         await fetch("http://localhost:8000/leaderboard/update", {
             method: "post",
@@ -15,6 +15,7 @@ export async function updateLeaderboard(username, score, coinsCollected, level, 
                 score: score,
                 coins: coinsCollected,
                 time: time,
+                health: health,
                 level: level,
             }),
         }).then(async (r) => {
