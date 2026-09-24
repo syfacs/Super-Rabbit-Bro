@@ -89,12 +89,26 @@ canvas {
     color: #fcd34d;
 }
 
-.restart-btn {
-    display: none;
+.hud-top-buttons {
     position: absolute;
+    display: flex;
+    flex-direction: row;
+
     top: 10px;
     left: 50%;
-    transform: translateX(-50%);
+    gap: 10px;
+
+    transform: translate(-50%);
+}
+
+.game-btn {
+    display: flex;
+    position: relative;
+
+    text-align: center;
+    align-items: center;
+
+    /* transform: translateX(-50%); */
     margin: 0;
     padding: 8px 14px;
     border: 2px solid #fcd34d;
@@ -106,6 +120,8 @@ canvas {
     pointer-events: auto;
     cursor: pointer;
     z-index: 35;
+
+    opacity: .5;
 }
 
 #screen-overlay {
@@ -162,25 +178,13 @@ canvas {
     transition: all 0.1s ease;
     text-transform: uppercase;
     margin-top: 20px;
+
+    text-align: center;
 }
 
 .btn:active {
     transform: translateY(8px);
     box-shadow: 0 0 0 #4c0519, 0 5px 10px rgba(0, 0, 0, 0.6);
-}
-
-.restart-btn {
-    margin-top: 10px;
-    padding: 8px 14px;
-    border: 2px solid #fcd34d;
-    border-radius: 999px;
-    background: rgba(225, 29, 72, 0.9);
-    opacity: .5;
-    color: #fff;
-    font-family: 'Fredoka One', cursive;
-    font-size: 1rem;
-    pointer-events: auto;
-    cursor: pointer;
 }
 
 #mobile-controls {
@@ -224,7 +228,7 @@ canvas {
     transform: scale(0.9);
 }
 
-@media (max-width: 520px) or (max-height: 410px) {
+@media (max-width: 520px) or (max-height: 700px) {
     .game-title {
         font-size: 2.5rem !important;
         margin-bottom: 5px;
@@ -246,31 +250,22 @@ canvas {
         margin: 0;
     }
 
-    #start-btn {
-        margin-top: 8px;
+    .btn {
+        margin-top: 7px;
         padding: 8px 40px;
-        font-size: .9rem !important;
+        font-size: .6rem !important;
         max-width: 10rem !important;
-        max-height: 4rem !important;
+        max-height: 3rem !important;
     }
 }
 
 @media (hover: none) and (pointer: coarse) {
-    .restart-btn {
-        display: block;
-    }
-
     #mobile-controls {
         display: flex;
     }
 
     .game-title {
         font-size: 3.5rem;
-    }
-
-    .btn {
-        font-size: 1.5rem;
-        padding: 12px 35px;
     }
 
     .hud-text {
@@ -302,7 +297,8 @@ canvas {
         right: -1.5rem;
     }
 
-    .restart-btn {
+    .game-btn {
+        max-height: 2rem;
         font-size: 0.5rem;
         padding: 7px 12px;
     }
