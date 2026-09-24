@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Moon Rabbit's Autumn Adventure</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./src/program.js" type="module" defer></script>
+</head>
+<body>
+
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+        
+        <div id="ui-layer">
+            <div id="hud-top">
+                <div class="hud-panel hud-stats">
+                    <div class="hud-hearts" id="health-display">❤️❤️❤️</div>
+                    <div class="hud-text mt-2">Score: <span id="score-display" class="stat-value">0</span></div>
+                    <div class="hud-text text-sm text-gray-300">Mooncakes: <span id="coin-display" class="stat-value">0</span></div>
+                    <div class="hud-text text-sm text-gray-300">Time: <span id="timer-display" class="stat-value">00:00.00</span></div>
+                </div>
+                <div class="hud-panel hud-level text-right">
+                    <div class="hud-text">Level: <span id="level-display" class="stat-value text-3xl">1</span></div>
+                </div>
+            </div>
+            <button class="restart-btn" id="restart-btn" type="button" aria-label="Restart level">↻ Restart</button>
+        </div>
+
+        <div id="mobile-controls">
+            <div class="d-pad">
+                <div class="control-btn" id="btn-left">◀</div>
+                <div class="control-btn" id="btn-right">▶</div>
+            </div>
+            <div class="action-pad">
+                <div class="control-btn" id="btn-jump">▲</div>
+            </div>
+        </div>
+
+        <div id="screen-overlay">
+            <h1 class="game-title" id="overlay-title">Super Rabbit Bro</h1>
+            <div class="description bg-black/70 p-6 rounded-2xl border-2 border-yellow-500/50 mb-8 max-w-xl backdrop-blur-md shadow-2xl">
+                <p id="overlay-desc" class="text-yellow-100 text-xl font-bold text-center leading-relaxed">
+                    Try your best to compose yourself. Good luck!<br>
+                    <span class="text-base font-normal text-gray-300 mt-4 block">Use Arrow Keys / WASD to move & jump.<br>Stomp enemies from above, avoid sides!<br>Watch out for spikes and bottomless pits!</span>
+                </p>
+            </div>
+            <button class="btn" id="start-btn">Start</button>
+        </div>
+    </div>
+</body>
+</html>
