@@ -42,7 +42,7 @@ export class Game {
         this.playerStats = { max_health: 5 };
         this.lastTime = 0;
         this.accumulator = 0;
-        this.FIXED_TIMESTEP = 1000 / 165;
+        this.FIXED_TIMESTEP = 1000 / 155;
         this.MAX_FRAME_DELTA = 250;
 
         this.input = new Input();
