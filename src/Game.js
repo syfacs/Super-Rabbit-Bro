@@ -13,7 +13,8 @@ import { WorldController } from './controllers/WorldController.js';
 import { PhysicsController } from './controllers/PhysicsController.js';
 import { UIController } from './controllers/UIController.js';
 import { BackgroundRenderer } from './render/BackgroundRenderer.js';
-import { GX_SDK_HOOKER } from './gx-sdk/hook.js';
+import { GX_SDK_HOOKER, LeaderboardURL } from './gx-sdk/hook.js';
+import * as cookies from './utils/cookie.js';
 
 export class Game {
     constructor(canvas) {
@@ -57,10 +58,24 @@ export class Game {
         this.ui = new UIController();
         this.background = new BackgroundRenderer({ ctx: this.ctx });
         this.assets = loadAssets(ASSET_URLS);
-
+        
         window.addEventListener('resize', () => this.resize());
         window.matchMedia('(max-width: 900px), (pointer: coarse)').addEventListener?.('change', () => this.updateCameraZoom());
         document.getElementById('start-btn')?.addEventListener('click', () => this.startOrRestart());
+        document.getElementById('menu-btn')?.addEventListener('click', (event) => {
+            event.preventDefault();
+            window.location.reload();
+        });
+        document.getElementById('logout-btn')?.addEventListener('click', (event) => {
+            event.preventDefault();
+
+            cookies.removeCookie("username")
+            window.location.reload();
+        });
+        document.getElementById('leaderboard-btn')?.addEventListener('click', (event) => {
+            event.preventDefault();
+            window.open(LeaderboardURL);
+        });
         document.getElementById('restart-btn')?.addEventListener('click', () => this.restartLevel());
         this.resize();
         this.updateCameraZoom();
