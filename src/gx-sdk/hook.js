@@ -2,25 +2,51 @@ import { loadAssets } from "../../src/config/assets.js";
 import { GAME_STATES } from "../../src/config/constants.js";
 import { Input } from "../core/Input.js";
 import { Game } from "../Game.js";
-import { callToAsync, randomChance, updateLeaderboard } from "./utils.js";
+import { callToAsync, randomChance, updateLeaderboard, LeaderboardURL as url } from "./utils.js";
+import * as cookies from "../utils/cookie.js"
+
+export const LeaderboardURL = url;
 export class GX_SDK_HOOKER {
   static isNewGame = true;
   static username;
   static gameInstance;
   static susMode = false;
   static gameCreateEvent(canvas) {
+    const self = this;
+
+    function startGame() {
+      self.gameInstance = new Game(canvas);
+      self.invokeEasterEgg();
+      self.gameInstance.run();
+    }
+
+    const username = cookies.getCookie("username");
+    if (username) {
+      console.log("starting game user:", username);
+      this.username = username;
+      startGame();
+      return;
+    }
+
     document.getElementById("game-container").style.display = "none";
     const div = document.createElement("div");
     div.innerHTML = `<form id="form" style="color: white;"><label>Type your name: </label><input type="username" id="username" style="color: black;"></input><br><button type="submit" style="background-color: gray">Submit</button></form>`;
     document.body.prepend(div);
     document.getElementById("form").addEventListener("submit", (ev) => {
       ev.preventDefault();
-      this.username = document.getElementById("username").value;
+
+      const username = document.getElementById("username").value;
+      if (username.trim().length < 3) {
+        alert("Name must be at least 3 characters long")
+        return;
+      }
+      
+      this.username = this.username;
+      cookies.setCookie("username", this.username, 60 * 60 * 24) // expires in 1 day
+
       document.body.removeChild(div);
       document.getElementById("game-container").style.display = "";
-      this.gameInstance = new Game(canvas);
-      this.invokeEasterEgg();
-      this.gameInstance.run();
+      startGame();
     });
   }
   static gameLoadLevelEvent(prevLevel) {
