@@ -85,8 +85,8 @@ export class Game {
         this.background.resize(this.width, this.height);
     }
 
-    startOrRestart() {
-        GX_SDK_HOOKER.gameStartEvent()
+    startOrRestart(isrestartlevel = false) {
+        if (isrestartlevel==false) GX_SDK_HOOKER.gameStartEvent()
         this.audio.init();
         this.ui.hideOverlay();
         this.score = 0;
@@ -102,7 +102,7 @@ export class Game {
     }
 
     restartLevel() {
-        this.startOrRestart();
+        this.startOrRestart(true);
     }
 
     loadLevel(levelNumber) {
