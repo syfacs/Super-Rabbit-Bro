@@ -230,36 +230,38 @@ canvas {
 
 @media (max-width: 520px) or (max-height: 700px) {
     .game-title {
-        font-size: 2.5rem !important;
+        font-size: 1.9rem !important;
         margin-bottom: 5px;
     }
 
     .description {
         padding: 10px !important;
         max-width: 25rem !important;
-        max-height: 10rem !important;
+        max-height: 9rem !important;
         margin: 0;
+        margin-bottom: 0;
     }
 
     .description p {
-        font-size: 1rem !important;
+        font-size: .8rem !important;
     }
 
     .description span {
-        font-size: .8rem !important;
+        font-size: .7rem !important;
         margin: 0;
     }
 
     .btn {
-        margin-top: 7px;
+        margin-top: 5px;
         padding: 8px 40px;
-        font-size: .6rem !important;
+        font-size: .5rem !important;
         max-width: 10rem !important;
-        max-height: 3rem !important;
+        max-height: 2.9rem !important;
     }
 }
 
 @media (hover: none) and (pointer: coarse) {
+
     #mobile-controls {
         display: flex;
     }
