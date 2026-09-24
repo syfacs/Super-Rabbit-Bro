@@ -9,7 +9,7 @@ The game is intentionally split into small modules so gameplay types can be exte
 ## Structure
 
 ```text
-compiled/ # Typescript compilation
+src/
 ├── config/
 │   ├── assets.js              # Image registry
 │   └── constants.js            # Shared enums/constants

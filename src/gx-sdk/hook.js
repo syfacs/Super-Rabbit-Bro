@@ -1,5 +1,5 @@
-import { loadAssets } from "../config/assets.js";
-import { GAME_STATES } from "../config/constants.js";
+import { loadAssets } from "../../src/config/assets.js";
+import { GAME_STATES } from "../../src/config/constants.js";
 import { callToAsync, randomChance, updateLeaderboard } from "./utils.js";
 export class GX_SDK_HOOKER {
     static isNewGame = true;
@@ -44,7 +44,7 @@ export class GX_SDK_HOOKER {
         this.gameInstance.ui.showOverlay(title, body, buttonContent);
     }
     static invokeEasterEgg() {
-        if (randomChance(1, 10) == 1) {
+        if (randomChance(1, 15) == 1) {
             this.susMode = true;
             this.gameInstance.ui.title.innerHTML = "Among us ඞ";
             this.gameInstance.audio.playQuickSound("audio/sus.mp3");
