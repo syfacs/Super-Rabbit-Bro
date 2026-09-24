@@ -36,11 +36,12 @@ export class Game {
         this.gameOverDelay = 1000;
         this.timerStartedAt = 0;
         this.elapsedTime = 0;
+        this.totalElapsedTime = 0;
         this.initialLevel = 1;
         this.playerStats = { max_health: 5 };
         this.lastTime = 0;
         this.accumulator = 0;
-        this.FIXED_TIMESTEP = 1000 / 60;
+        this.FIXED_TIMESTEP = 1000 / 165;
         this.MAX_FRAME_DELTA = 250;
 
         this.input = new Input();
@@ -97,6 +98,7 @@ export class Game {
         this.coinsCollected = 0;
         this.currentLevel = this.initialLevel;
         this.elapsedTime = 0;
+        this.totalElapsedTime = 0;
         this.timerStartedAt = performance.now();
         this.lastTime = 0;
         this.accumulator = 0;
@@ -122,6 +124,9 @@ export class Game {
         this.world = this.worldController.build(definition);
         this.bounds = this.world.bounds;
         this.spawn = this.world.spawn;
+
+        // reset elapsed time
+        this.elapsedTime = 0;
 
         definition.on_init?.({...this, level_definition: definition});
 
@@ -170,8 +175,7 @@ export class Game {
     finishDeathSequence() {
         this.effects.gameover();
         this.state = GAME_STATES.GAMEOVER;
-        GX_SDK_HOOKER.gameDeathEvent('Game Over', `The mooncakes overwhelmed you...\nTime: ${this.getFormattedTime()}`, 'Restart Level');
-
+        GX_SDK_HOOKER.gameDeathEvent('Game Over', `The mooncakes overwhelmed you...\nTime: ${this.getFormattedTime()} | Total Time: ${this.getFormattedTime(this.totalElapsedTime)}`, 'Restart Level');
     }
 
     getElapsedTime() {
@@ -180,11 +184,12 @@ export class Game {
         return this.elapsedTime;
     }
 
-    getFormattedTime() {
-        const totalSeconds = Math.max(0, Math.floor(this.getElapsedTime() / 1000));
+    getFormattedTime(e) {
+        const elapsed = e ?? this.getElapsedTime(); 
+        const totalSeconds = Math.max(0, Math.floor(elapsed / 1000));
         const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
         const seconds = (totalSeconds % 60).toString().padStart(2, '0');
-        const centiseconds = Math.floor((this.getElapsedTime() % 1000) / 10).toString().padStart(2, '0');
+        const centiseconds = Math.floor((elapsed % 1000) / 10).toString().padStart(2, '0');
         return `${minutes}:${seconds}.${centiseconds}`;
     }
 
@@ -201,7 +206,7 @@ export class Game {
             this.effects.win();
             this.timerStartedAt = 0;
             this.state = GAME_STATES.VICTORY;
-            this.ui.showOverlay('Victory!', `You defeated the King and saved the festival!\nTime: ${this.getFormattedTime()} | Score: ${this.score}`, 'Play Again');
+            this.ui.showOverlay('Victory!', `You defeated the King and saved the festival!\nTime: ${this.getFormattedTime()} | Total Time: ${this.getFormattedTime(this.totalElapsedTime)} | Score: ${this.score}`, 'Play Again');
             GX_SDK_HOOKER.gameLoadLevelEvent()
         }
         this.ui.update(this.player, this);
@@ -213,6 +218,7 @@ export class Game {
 
         if (this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.TRANSITION) {
             this.elapsedTime += deltaTime;
+            this.totalElapsedTime += deltaTime;
         }
 
         this.particles.update();

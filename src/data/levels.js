@@ -196,7 +196,12 @@ export const LEVELS = Object.freeze({
         },
 
         music: 'audio/World 8 Bowser Theme - Music From Super Mario 3D World OST (Original Unextended Version).mp3',
-        parallax: [],
+        parallax: [
+            {
+                image: "images/backgrounds/1200px-BowsersCastleMKW.webp",
+                scrollSpeed: .05,
+            }
+        ],
         powerUps: [
             powerUp(330, 520, POWERUP_TYPES.HEALTH),
             powerUp(720, 370, POWERUP_TYPES.JUMP),

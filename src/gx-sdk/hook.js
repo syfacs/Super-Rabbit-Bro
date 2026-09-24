@@ -55,7 +55,7 @@ export class GX_SDK_HOOKER {
   }
   static gameDeathEvent(title, body, buttonContent) {
     if (this.susMode)
-      body = `The sussiness overwhelmed you...\nTime: ${this.gameInstance.getFormattedTime()}`;
+      body = `The sussiness overwhelmed you...\nTime: ${this.gameInstance.getFormattedTime()} | Total Time: ${this.gameInstance.getFormattedTime(this.gameInstance.totalElapsedTime)}`;
     this.gameInstance.ui.showOverlay(title, body, buttonContent);
   }
   static invokeEasterEgg() {
