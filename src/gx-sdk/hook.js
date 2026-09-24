@@ -23,21 +23,7 @@ export class GX_SDK_HOOKER {
       this.gameInstance.run();
     });
   }
-  static gameStartEvent(prevLevel) {
-    if (this.isNewGame === true) {
-      this.isNewGame = false;
-      return;
-    }
-    const score = this.gameInstance.score;
-    const coins = this.gameInstance.coinsCollected;
-    const level = prevLevel ?? this.gameInstance.currentLevel;
-    const health = this.gameInstance.player.healt;
-    const time = this.gameInstance.getElapsedTime();
-    callToAsync(() => {
-      updateLeaderboard(this.username, score, coins, level, health, time);
-    });
-  }
-  static gameLoadLevelEvent() {
+  static gameLoadLevelEvent(prevLevel) {
     if (this.gameInstance.initialLevel === this.gameInstance.currentLevel)
       return;
     if (
@@ -45,16 +31,25 @@ export class GX_SDK_HOOKER {
       this.gameInstance.state === GAME_STATES.DYING
     )
       return;
+
+    const score = this.gameInstance.score;
+    const coins = this.gameInstance.coinsCollected;
+    const level = prevLevel ?? this.gameInstance.currentLevel;
+    const health = this.gameInstance.player.health;
+    const time = this.gameInstance.getElapsedTime();
+
+    console.log(level);
+
     // New time each level
     this.gameInstance.timerStartedAt = performance.now();
     callToAsync(() => {
       updateLeaderboard(
         this.username,
-        this.gameInstance.score,
-        this.gameInstance.coinsCollected,
-        this.gameInstance.currentLevel,
-        this.gameInstance.player.health,
-        this.gameInstance.getElapsedTime(),
+        score,
+        coins,
+        level,
+        health,
+        time,
       );
     });
   }
