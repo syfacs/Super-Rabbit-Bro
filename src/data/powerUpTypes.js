@@ -7,8 +7,8 @@ const collectParticles = (particles, player, color) => {
 export const POWER_UP_TYPES_DATA = Object.freeze({
     [POWERUP_TYPES.HEALTH]: {
         width: 40, height: 40, asset: 'powerUpHealth', duration: 0, score: 100,
-        onCollect({ player, game, effects, particles }) {
-            player.health = Math.min(player.max_health, player.health + 1);
+        onCollect({ powerUp, player, game, effects, particles }) {
+            player.health = Math.min(player.max_health, player.health + (powerUp.hp ?? 1));
             game.score += 100; effects.coin?.(); collectParticles(particles, player, '#EF4444');
             game.audio.playQuickSound("audio/01-power-up-mario.mp3");
         },

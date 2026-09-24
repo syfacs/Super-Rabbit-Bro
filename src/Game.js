@@ -106,7 +106,6 @@ export class Game {
     }
 
     startOrRestart() {
-        console.log('finish')
         this.audio.init();
         this.ui.hideOverlay();
         this.score = 0;
@@ -155,20 +154,20 @@ export class Game {
         this.player.grounded = false;
         this.player.groundPlatform = null;
         this.player.surfaceFriction = 0.82;
-        this.player.jumpForce = levelNumber === 5 ? -18 : -14.5;
 
         const viewWidth = this.width / this.camera.zoom;
         const viewHeight = this.height / this.camera.zoom;
         this.camera.x = this.player.x - viewWidth / 2;
         this.camera.y = this.player.y - viewHeight / 1.5;
-        this.audio.setMusic(this.world.music);
+        if (this.world.music) this.audio.setMusic(this.world.music);
+        else this.audio.stopMusic();
         this.ui.update(this.player, this);
 
         return true;
     }
 
     requestLevelTransition() {
-        if (this.state !== GAME_STATES.PLAYING || this.currentLevel >= 5 || this.transitionTimer) return;
+        if (this.state !== GAME_STATES.PLAYING || this.currentLevel >= 6 || this.transitionTimer) return;
         this.state = GAME_STATES.TRANSITION;
         this.effects.coin();
         this.transitionTimer = setTimeout(() => {
@@ -217,11 +216,11 @@ export class Game {
         this.powerUpController.resolvePlayer(this.player, context);
         this.world.blockEntities = this.world.blockEntities.filter(entity => !entity.markedForDeletion);
 
-        if (this.currentLevel === 5 && this.entityController.entities.length === 0 && this.state === GAME_STATES.PLAYING) {
+        if (this.currentLevel === 6 && this.entityController.entities.length === 0 && this.state === GAME_STATES.PLAYING) {
             this.effects.win();
             this.timerStartedAt = 0;
             this.state = GAME_STATES.VICTORY;
-            this.ui.showOverlay('Victory!', `You defeated the King and saved the festival!<br/>Time: ${this.getFormattedTime()}<br/>Total Time: ${this.getFormattedTime(this.totalElapsedTime)}<br/>Score: ${this.score}<br/>Game by <b>Nicholas Lim</b> and <b>Chan Gou Xin</b>`, 'Play Again');
+            this.ui.showOverlay('Victory!', `You defeated the King and saved the festival!<br/>Time: ${this.getFormattedTime()}<br/>Total Time: ${this.getFormattedTime(this.totalElapsedTime)}<br/>Score: ${this.score}<br/>Game by <b style="color: red">Nicholas Lim</b> and <b style="color: red">Chan Gou Xin</b>`, 'Play Again');
             GX_SDK_HOOKER.gameLoadLevelEvent()
         }
         this.ui.update(this.player, this);
@@ -236,7 +235,7 @@ export class Game {
         if (this.state === GAME_STATES.PLAYING) {
             this.elapsedTime += deltaTime;
             this.totalElapsedTime += deltaTime;
-    
+
             const level_definition = getLevelDefinition(this.currentLevel);
             level_definition.update?.({...this, level_definition});
 

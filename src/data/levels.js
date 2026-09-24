@@ -133,6 +133,73 @@ export const LEVELS = Object.freeze({
         ],
     },
     4: {
+        music: 'audio/Snow Overworld - New Super Mario Bros. U OST.mp3',
+        parallax: [],
+        powerUps: [
+            // powerUp(760, 430, POWERUP_TYPES.SPEED),
+            powerUp(1785, 206, POWERUP_TYPES.JUMP, 50, 40, {duration: 2500}),
+            powerUp(750, 576, POWERUP_TYPES.HEALTH),
+            powerUp(500, 500, POWERUP_TYPES.HEALTH, 150, 125, {hp: 2}),
+            powerUp(5624, 656, POWERUP_TYPES.HEALTH),
+            powerUp(7504, 422, POWERUP_TYPES.HEALTH),
+            powerUp(8505, 436, POWERUP_TYPES.HEALTH, 120, 95, {hp: 2}),
+
+        ],
+        bounds: { minX: 0, maxX: 9000, minY: -1000, maxY: 1100 },
+        spawn: { x: 120, y: 520 },
+        platforms: [
+            platform(-100, 620, 900, 1500, PLATFORM_TYPES.SNOW),
+
+            platform(950, 560, 260, 1145, PLATFORM_TYPES.ICE),
+            platform(1320, 440, 220, 1145, PLATFORM_TYPES.SNOW),
+            platform(1535, 250, 360, 1145, PLATFORM_TYPES.SNOW),
+
+            platform(2105, 500, 200, 2145, PLATFORM_TYPES.SNOW, { vx: 0, vy: 2.5, minY: -200, maxY: 600 }),
+            platform(2300, -300, 520, 2145, PLATFORM_TYPES.SNOW),
+
+            platform(2900, -350, 150, 45, PLATFORM_TYPES.ICE, { vx: 1.5, vy: 0, minX: 2900, maxX: 3600 }),
+            platform(3900, -200, 400, 2145, PLATFORM_TYPES.SNOW),
+            platform(4290, 300, 550, 1145, PLATFORM_TYPES.SNOW),
+            
+            platform(4980, 480, 260, 45, PLATFORM_TYPES.ICE, { vx: 0, vy: 8, minY: 350, maxY: 820 }),
+            platform(5350, 700, 620, 1145, PLATFORM_TYPES.SNOW),
+            platform(6120, 530, 280, 1145, PLATFORM_TYPES.SNOW),
+            // platform(6510, 380, 300, 1145, PLATFORM_TYPES.SNOW, { vx: -2.4, vy: 0, minX: 6150, maxX: 6850 }),
+            platform(6920, 620, 550, 1145, PLATFORM_TYPES.ICE),
+            platform(7420, 470, 250, 1145, PLATFORM_TYPES.ICE),
+
+            platform(7800, 650, 300, 45, PLATFORM_TYPES.ICE, { vx: 2.5, vy: -3.5, minY: 400, maxY: 650, minX: 7750, maxX: 8100 }),
+            platform(8500, 520, 700, 1500, PLATFORM_TYPES.SNOW),
+        ],
+        blocks: [
+            // {tpBackToSpawn: true, bypassIFrame: true, bypassImmunity: true}
+            // 1742.6358630122704, y: 206
+            block(1513, 400, BLOCK_TYPES.SPIKE, 10, 50),
+            block(2390, -325, BLOCK_TYPES.SPIKE, 35, 35),
+            block(2561, -380, BLOCK_TYPES.SPIKE, 20, 90),
+            block(4239, -224, BLOCK_TYPES.SPIKE, 50, 35),
+            block(7333, 596, BLOCK_TYPES.SPIKE, 10, 35),
+
+            block(6330, 480, BLOCK_TYPES.BOUNCE_LANTERN, undefined, undefined, {bounceForce: -27.5}),
+            block(8700, 420, BLOCK_TYPES.PORTAL),
+            ...arcCoins(450, 500, 6, 60),
+            ...arcCoins(2380, -344, 6, 74),
+            ...arcCoins(5413, 636, 7, 80),
+        ],
+        enemies: [
+            enemy(1063, 500, ENTITY_TYPES.THUNDRA_BEAST, 50, 50, {maxMovement: 80}),
+            enemy(2000, 140, ENTITY_TYPES.FLYER, 120, 100, { cvx: -1, maxMovement: 120 }),
+            enemy(2100, 140, ENTITY_TYPES.FLYER, 120, 100, { cvx: 1, maxMovement: 120 }),
+
+            enemy(4509, -50, ENTITY_TYPES.THUNDRA_BEAST, 50, 50, { cvx: .5, maxMovement: 120 }),
+            enemy(4609, -50, ENTITY_TYPES.THUNDRA_BEAST, 50, 50, { cvx: -1, maxMovement: 130 }),
+
+            enemy(6300, -310, ENTITY_TYPES.FLYER, 350, 290, { cvx: 4, maxMovement: 1900, maxHp: 1000, hp: 1000 }),
+            enemy(5628, -300, ENTITY_TYPES.THUNDRA_BEAST, 150, 125, { cvx: 2, maxMovement: 125, maxHp: 2, hp: 2 }),
+            enemy(8000, 240, ENTITY_TYPES.FLYER, 45, 45, { cvx: .5, maxMovement: 150 }),
+        ],
+    },
+    5: {
         music: 'audio/Underground - New Super Mario Bros. Wii Music.mp3',
         parallax: [],
         powerUps: [
@@ -165,8 +232,8 @@ export const LEVELS = Object.freeze({
             enemy(4000, 460, ENTITY_TYPES.WALKER),
         ],
     },
-    5: {
-        on_init({ world, level_definition}) {
+    6: {
+        on_init({ world, player, level_definition }) {
             level_definition._spawnedHealth = 0;
             level_definition._startTimer = 0;
             level_definition._positions = [
@@ -174,6 +241,8 @@ export const LEVELS = Object.freeze({
                 [720, 370],
                 [1450, 740],
             ];
+
+            player.jumpForce = -18.5;
         },
 
         update({ powerUpController, level_definition}) {

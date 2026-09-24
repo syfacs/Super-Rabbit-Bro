@@ -35,13 +35,13 @@ export class GX_SDK_HOOKER {
     document.getElementById("form").addEventListener("submit", (ev) => {
       ev.preventDefault();
 
-      const username = document.getElementById("username").value;
-      if (username.trim().length < 3) {
+      const username = document.getElementById("username").value.trim();
+      if (username.length < 3) {
         alert("Name must be at least 3 characters long")
         return;
       }
       
-      this.username = this.username;
+      this.username = username;
       cookies.setCookie("username", this.username, 60 * 60 * 24) // expires in 1 day
 
       document.body.removeChild(div);

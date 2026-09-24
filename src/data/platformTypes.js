@@ -65,4 +65,79 @@ export const PLATFORM_TYPES_DATA = Object.freeze({
             }
         },
     },
+    [PLATFORM_TYPES.ICE]: {
+        attributes: [PLATFORM_ATTRIBUTES.SOLID, PLATFORM_ATTRIBUTES.ICE],
+        friction: 0.985,
+        animations: { idle: { frames: [], frameDuration: 10 } },
+        draw(ctx, platform) {
+            ctx.save();
+            const top = platform.y;
+            const left = platform.x;
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(left, top, platform.width, platform.height);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillRect(left, top, platform.width, Math.min(12, platform.height));
+
+            const rows = Math.max(1, Math.ceil(platform.height / 32));
+            for (let row = 0; row < rows; row++) {
+                const y = top + 18 + row * 32;
+                for (let i = 0; i < platform.width; i += 42) {
+                    const wave = Math.sin((i + platform.x) * 0.045 + row * 1.7) * 8;
+                    const shardHeight = 10 + Math.abs(Math.cos((i + platform.x) * 0.03 + row)) * 14;
+                    ctx.fillStyle = row % 2 ? 'rgba(255,255,255,0.28)' : 'rgba(14,116,144,0.16)';
+                    ctx.beginPath();
+                    ctx.moveTo(left + i, y + wave);
+                    ctx.lineTo(left + i + 10, y - shardHeight + wave);
+                    ctx.lineTo(left + i + 19, y + wave);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+            ctx.lineWidth = 2;
+            for (let i = 8; i < platform.width; i += 55) {
+                const bend = Math.sin((i + platform.x) * 0.04) * 5;
+                ctx.beginPath();
+                ctx.moveTo(left + i, top + 3);
+                ctx.lineTo(left + i + bend, top + Math.min(platform.height, 24 + Math.abs(Math.sin(i)) * 24));
+                ctx.stroke();
+            }
+            ctx.restore();
+        },
+    },
+    [PLATFORM_TYPES.SNOW]: {
+        attributes: [PLATFORM_ATTRIBUTES.SOLID],
+        friction: 0.88,
+        animations: { idle: { frames: [], frameDuration: 10 } },
+        draw(ctx, platform) {
+            ctx.save();
+            const { x, y, width, height } = platform;
+            ctx.fillStyle = '#dbeafe';
+            ctx.fillRect(x, y, width, height);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(x, y, width, Math.min(18, height));
+
+            const step = 34;
+            for (let i = 0; i < width; i += step) {
+                const wave = Math.sin((x + i) * 0.035) * 5;
+                const mound = 8 + Math.abs(Math.sin((x + i) * 0.017)) * 8;
+                ctx.beginPath();
+                ctx.arc(x + i + step / 2, y + 8 + wave, mound, Math.PI, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255,255,255,0.96)';
+                ctx.fill();
+            }
+
+            ctx.fillStyle = 'rgba(148,163,184,0.25)';
+            for (let j = 24; j < height; j += 30) {
+                for (let i = 5; i < width; i += 48) {
+                    const offset = Math.sin((x + i) * 0.05 + j) * 5;
+                    ctx.beginPath();
+                    ctx.arc(x + i + offset, y + j, 3 + Math.abs(Math.cos(i + j)) * 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        },
+    },
 });

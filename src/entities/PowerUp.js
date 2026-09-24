@@ -11,6 +11,7 @@ export class PowerUp {
         this.y = 0;
         this.width = definition.width ?? 24;
         this.height = definition.height ?? 24;
+        this.duration = definition.duration ?? null;
         this.type = options.type;
         this.markedForDeletion = false;
         this.baseY = 0;
@@ -31,9 +32,9 @@ export class PowerUp {
     collect(context) {
         const definition = POWER_UP_TYPES_DATA[this.type];
         const { player } = context;
-        if (definition?.duration > 0 && player) {
+        if (this.duration > 0 && player) {
             objectAssign(player.powerUpModifiers, definition.modifiers);
-            player.powerUpTimers[this.type] = definition.duration;
+            player.powerUpTimers[this.type] = this.duration;
         }
         definition?.onCollect?.({ powerUp: this, ...context });
         this.markedForDeletion = true;

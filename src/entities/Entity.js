@@ -147,7 +147,9 @@ export class Entity {
             flipX: this.getVelocityX() > 0 && this.type !== 'flyer',
         });
 
-        if (!renderedAnimation) {
+        if (!renderedAnimation && definition.draw) {
+            definition.draw(ctx, this);
+        } else if (!renderedAnimation) {
             const image = assets[definition.asset];
             ctx.translate(this.x + this.width / 2, this.y + this.height / 2);
             if (this.getVelocityX() > 0 && this.type !== 'flyer') ctx.scale(-1, 1);

@@ -24,12 +24,15 @@ export const ENTITY_TYPES = Object.freeze({
     WALKER: 'walker',
     FLYER: 'flyer',
     BOSS: 'boss',
+    THUNDRA_BEAST: 'thundraBeast',
 });
 
 export const PLATFORM_TYPES = Object.freeze({
     GRASS: 'grass',
     CLOUD: 'cloud',
     STONE: 'stone',
+    ICE: 'ice',
+    SNOW: 'snow',
 });
 
 export const POWERUP_TYPES = Object.freeze({

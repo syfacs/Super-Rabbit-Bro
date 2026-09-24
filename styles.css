@@ -223,6 +223,27 @@ canvas {
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
 }
 
+.description {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    max-width: 48rem;
+    max-height: 35rem;
+    margin-bottom: 15px;
+    gap: 10px;
+
+    text-align: center;
+}
+
+.description p {
+    font-size: 1.5rem;
+}
+
+.description span {
+    font-size: 1rem;
+    margin: 0;
+}
+
 .control-btn:active {
     background: rgba(255, 255, 255, 0.3);
     transform: scale(0.9);
@@ -239,7 +260,7 @@ canvas {
         max-width: 25rem !important;
         max-height: 9rem !important;
         margin: 0 !important;
-        margin-bottom: 0;
+        gap: 2px !important;
     }
 
     .description p {
