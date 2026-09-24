@@ -9,7 +9,8 @@ export const ENTITY_TYPES_DATA = Object.freeze({
         cvx: -1.05,
         physicsMode: 'dynamic',
         ai(entity) {
-            if (Math.abs(entity.x - entity.startX) > 150) entity.cvx *= -1;
+            entity.maxMovement = entity.maxMovement ?? 150;
+            if (Math.abs(entity.x - entity.startX) > entity.maxMovement) entity.cvx *= -1;
         },
         collision: { stompable: true, damagePlayer: true, stompScore: 200 },
         asset: 'walker',
