@@ -28,15 +28,13 @@ export class GX_SDK_HOOKER {
       this.isNewGame = false;
       return;
     }
+    const score = this.gameInstance.score;
+    const coins = this.gameInstance.coinsCollected;
+    const level = this.gameInstance.currentLevel;
+    const health = this.gameInstance.player.healt;
+    const time = this.gameInstance.getElapsedTime();
     callToAsync(() => {
-      updateLeaderboard(
-        this.username,
-        this.gameInstance.score,
-        this.gameInstance.coinsCollected,
-        this.gameInstance.currentLevel,
-        this.gameInstance.player.health,
-        this.gameInstance.getElapsedTime(),
-      );
+      updateLeaderboard(this.username, score, coins, level, health, time);
     });
   }
   static gameLoadLevelEvent() {
