@@ -1,11 +1,21 @@
 import { BLOCK_TYPES } from '../config/constants.js';
+import { PLAYER_STATES } from '../config/constants.js';
 
 export const BLOCK_ENTITY_TYPES = Object.freeze({
     [BLOCK_TYPES.SPIKE]: {
         collision: 'damage',
         animations: { idle: { frames: [], frameDuration: 10 } },
         defaultSize: { width: 20, height: 20 },
-        onPlayerCollision: ({ entity, player, game, effects, particles }) => player.takeDamage(entity.x + entity.width / 2, { game, effects, particles }),
+        onPlayerCollision: ({ entity, player, game, effects, particles }) => {
+            player.takeDamage(entity.x + entity.width / 2, { game, effects, particles, collision: {
+                bypassIFrame: entity.bypassIFrame,
+                bypassImmunity: entity.bypassImmunity,
+            } })
+            if (entity.tpBackToSpawn === true && player.state !== PLAYER_STATES.DYING) {
+                player.x = game.world.spawn.x;
+                player.y = game.world.spawn.y;
+            }
+        },
         draw(ctx, entity) {
             ctx.fillStyle = '#94A3B8';
             for (let i = 0; i < entity.width; i += 20) {
@@ -26,7 +36,16 @@ export const BLOCK_ENTITY_TYPES = Object.freeze({
     },
     [BLOCK_TYPES.LAVA]: {
         collision: 'damage',
-        onPlayerCollision: ({ entity, player, game, effects, particles }) => player.takeDamage(entity.x + entity.width / 2, { game, effects, particles }),
+        onPlayerCollision: ({ entity, player, game, effects, particles }) => {
+            player.takeDamage(entity.x + entity.width / 2, { game, effects, particles, collision: {
+                bypassIFrame: entity.bypassIFrame,
+                bypassImmunity: entity.bypassImmunity,
+            } })
+            if (entity.tpBackToSpawn === true && player.state !== PLAYER_STATES.DYING) {
+                player.x = game.world.spawn.x;
+                player.y = game.world.spawn.y;
+            }
+        },
         draw(ctx, entity) {
             ctx.fillStyle = '#DC2626';
             ctx.fillRect(entity.x, entity.y, entity.width, entity.height);

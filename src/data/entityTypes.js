@@ -6,10 +6,10 @@ export const ENTITY_TYPES_DATA = Object.freeze({
         width: 45,
         height: 40,
         maxHp: 1,
-        vx: -1.05,
+        cvx: -1.05,
         physicsMode: 'dynamic',
         ai(entity) {
-            if (Math.abs(entity.x - entity.startX) > 150) entity.vx *= -1;
+            if (Math.abs(entity.x - entity.startX) > 150) entity.cvx *= -1;
         },
         collision: { stompable: true, damagePlayer: true, stompScore: 200 },
         asset: 'walker',
@@ -20,12 +20,12 @@ export const ENTITY_TYPES_DATA = Object.freeze({
         width: 45,
         height: 40,
         maxHp: 1,
-        vx: -1.4,
+        cvx: -1.4,
         physicsMode: 'kinematic',
         ai(entity) {
-            entity.x += entity.vx;
+            entity.x += entity.getVelocityX();
             entity.y = entity.startY + Math.sin(Date.now() / 300) * 60;
-            if (Math.abs(entity.x - entity.startX) > 200) entity.vx *= -1;
+            if (Math.abs(entity.x - entity.startX) > 200) entity.cvx *= -1;
         },
         collision: { stompable: true, damagePlayer: true, stompScore: 200 },
         asset: 'flyer',
@@ -35,8 +35,8 @@ export const ENTITY_TYPES_DATA = Object.freeze({
     [ENTITY_TYPES.BOSS]: {
         width: 200,
         height: 155,
-        maxHp: 10,
-        vx: 0,
+        maxHp: 12,
+        cvx: 0,
         physicsMode: 'dynamic',
 
         update(entity, context) {
@@ -46,9 +46,13 @@ export const ENTITY_TYPES_DATA = Object.freeze({
         collision: {
             stompable: true,
             damagePlayer: true,
-            stompDamage: 1, // how much damage the boss does to the player on contact
+            damage: 1, // how much damage the boss does to the player on contact
             stompScore: 5000,
             stun: 50, // how long the player gets stunned for
+            bypassIFrame: false, // determines if the entity ignores the player iframe when damaging
+            bypassImmunity: false, // determines if the damage bypasses the powerup "Shield"
+            knockbackXMul: 1,
+            knockbackYMul: 1,
 
             // custom entity damage function
             onStomp(entity, { player, game, effects, particles }) {
@@ -80,7 +84,7 @@ export const ENTITY_TYPES_DATA = Object.freeze({
                 weight: 1,
                 endlag: 100,
                 update(entity, { player }) {
-                    entity.vx = (player.x > entity.x ? 2.5 : -2.5) * entity.speed_mul;
+                    entity.vx = (player.x > entity.x ? 2.6 : -2.6) * entity.speed_mul;
                     return entity.actionTimer >= 20; // move to the player for this long
                 },
             },

@@ -36,7 +36,7 @@ export class Game {
         this.timerStartedAt = 0;
         this.elapsedTime = 0;
         this.initialLevel = 1;
-        this.playerStats = { max_health: 1, health: 1 };
+        this.playerStats = { max_health: 5 };
 
         this.input = new Input();
         this.audio = new AudioManager();
@@ -87,7 +87,7 @@ export class Game {
         this.ui.hideOverlay();
         this.deathEffectTimer = 0;
         this.player.resetStats(this.playerStats);
-        this.loadLevel(this.currentLevel);
+        this.loadLevel(this.initialLevel);
         this.state = GAME_STATES.PLAYING;
         if (!this.animationId) this.loop();
     }
@@ -178,6 +178,7 @@ export class Game {
 
     update() {
         if (this.input.consume('restart')) this.restartLevel();
+            if (this.input.consume('logPos')) console.log(`x: ${this.player.x}, y: ${this.player.y}`);
 
         if ((this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.TRANSITION) && this.state !== GAME_STATES.DYING) {
             this.elapsedTime = (performance.now() - this.timerStartedAt);
@@ -207,7 +208,7 @@ export class Game {
             this.player.updateState(this.state);
             this.player.updateAnimation(PLAYER_ANIMATIONS);
             this.player.y += this.player.vy;
-            this.player.deathRotation += 0.4;
+            this.player.deathRotation += 0.15;
             this.deathEffectTimer += 16.67;
             if (this.deathEffectTimer >= this.deathEffectDuration + this.gameOverDelay) this.finishDeathSequence();
         }

@@ -10,11 +10,19 @@ export class Entity {
 
         this.x = 0;
         this.y = 0;
+    
+        // dynamic velocity
+        this.vx = 0;
+        this.vy = 0;
+
+        // constant velocity
+        this.cvx = definition.cvx ?? 0;
+        this.cvy = definition.cvy ?? 0;
+
         this.type = options.type;
         this.width = definition.width;
         this.height = definition.height;
-        this.vx = definition.vx ?? 0;
-        this.vy = 0;
+
         this.maxHp = definition.maxHp;
         this.hp = this.maxHp;
         this.invulnTimer = 0;
@@ -32,6 +40,14 @@ export class Entity {
 
         this.startX = this.x;
         this.startY = this.y;
+    }
+
+    getVelocityX() {
+        return this.vx + this.cvx
+    }
+
+    getVelocityY() {
+        return this.vy + this.cvy
     }
 
     update(context) {
@@ -128,13 +144,13 @@ export class Entity {
 
         ctx.save();
         const renderedAnimation = animation && this.sprite.draw(ctx, assets, this.x, this.y, this.width, this.height, {
-            flipX: this.vx > 0 && this.type !== 'flyer',
+            flipX: this.getVelocityX() > 0 && this.type !== 'flyer',
         });
 
         if (!renderedAnimation) {
             const image = assets[definition.asset];
             ctx.translate(this.x + this.width / 2, this.y + this.height / 2);
-            if (this.vx > 0 && this.type !== 'flyer') ctx.scale(-1, 1);
+            if (this.getVelocityX() > 0 && this.type !== 'flyer') ctx.scale(-1, 1);
             if (image?.complete && image.naturalWidth > 0) ctx.drawImage(image, -this.width / 2, -this.height / 2, this.width, this.height);
             else {
                 ctx.fillStyle = definition.fallbackColor ?? 'orange';

@@ -2,10 +2,10 @@ export const PLAYER_ANIMATIONS = Object.freeze({
     idle: { frames: ['player'], frameDuration: 12 },
     moving_left: { frames: ['player'], frameDuration: 6 },
     moving_right: { frames: ['player'], frameDuration: 6 },
-    jump: { frames: ['playerJump'], frameDuration: 8, loop: false },
-    falling: { frames: ['playerJump'], frameDuration: 8 },
+    jump: { frames: [{image: 'playerJump', overwriteWidth: 80, overwriteHeight: 80}], frameDuration: 8, loop: false },
+    falling: { frames: [{image: 'playerJump', overwriteWidth: 80, overwriteHeight: 80}], frameDuration: 8 },
     landed: { frames: ['player'], frameDuration: 6, loop: false },
-    dying: { frames: ['player'], frameDuration: 8, loop: false },
+    dying: { frames: [{image: 'playerDied', overwriteWidth: 80, overwriteHeight: 80}], frameDuration: 8, loop: false },
 });
 
 /*

@@ -1,6 +1,6 @@
 export class Input {
     constructor() {
-        this.keys = { left: false, right: false, up: false, down: false, restart: false };
+        this.keys = { left: false, right: false, up: false, down: false, restart: false, logPos: false };
         this.bindKeyboard();
         this.bindTouch();
     }
@@ -52,6 +52,7 @@ export class Input {
         if (['ArrowUp', 'KeyW', 'Space'].includes(code)) return 'up';
         if (['ArrowDown', 'KeyS'].includes(code)) return 'down';
         if (code === 'KeyR') return 'restart';
+        if (code == 'KeyF') return 'logPos';
         return null;
     }
 }
