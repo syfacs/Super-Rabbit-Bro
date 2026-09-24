@@ -36,7 +36,7 @@ export const ENTITY_TYPES_DATA = Object.freeze({
     [ENTITY_TYPES.BOSS]: {
         width: 200,
         height: 155,
-        maxHp: 12,
+        maxHp: 10,
         cvx: 0,
         physicsMode: 'dynamic',
 
@@ -86,7 +86,7 @@ export const ENTITY_TYPES_DATA = Object.freeze({
                 endlag: 100,
                 update(entity, { player }) {
                     entity.vx = (player.x > entity.x ? 2.6 : -2.6) * entity.speed_mul;
-                    return entity.actionTimer >= 20; // move to the player for this long
+                    return entity.actionTimer >= 15; // move to the player for this long
                 },
             },
             JUMP: {
@@ -101,7 +101,8 @@ export const ENTITY_TYPES_DATA = Object.freeze({
             },
             CHARGE: {
                 animation: 'idle',
-                weight: 0.2,
+                weight: 0.18,
+                windup: 25,
                 endlag: (entity) => 100 / entity.speed_mul,
                 allocate(entity, { player }) {
                     entity.chargeInitialDirection = player.x > entity.x ? 1 : -1;
