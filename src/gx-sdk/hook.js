@@ -11,7 +11,7 @@ export class GX_SDK_HOOKER {
   static gameCreateEvent(canvas) {
     document.getElementById("game-container").style.display = "none";
     const div = document.createElement("div");
-    div.innerHTML = `<form id="form" style="color: white;"><label>Please a username: </label><input type="username" id="username" style="color: black;"></input><br><button type="submit" style="background-color: gray">Submit</button></form>`;
+    div.innerHTML = `<form id="form" style="color: white;"><label>Type your name: </label><input type="username" id="username" style="color: black;"></input><br><button type="submit" style="background-color: gray">Submit</button></form>`;
     document.body.prepend(div);
     document.getElementById("form").addEventListener("submit", (ev) => {
       ev.preventDefault();
