@@ -1,3 +1,10 @@
+export const CAMERA = {
+    zoom: 1,
+    mobileZoom: 0.5,
+    viewHeight: 1.5,
+    mobileViewHeight: 2,
+};
+
 export const PHYSICS = {
     gravity: 0.55,
     terminalVelocity: 15,

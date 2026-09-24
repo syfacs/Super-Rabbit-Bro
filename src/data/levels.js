@@ -1,5 +1,6 @@
 import { PLATFORM_TYPES, BLOCK_TYPES, ENTITY_TYPES, PLATFORM_ATTRIBUTES, POWERUP_TYPES } from '../config/constants.js';
 import { assign as objectAssign} from '../utils/object.js';
+import { randomInt } from '../utils/math.js';
 
 // args mapper (just in case ig)
 const platform = (x, y, width, height, type, moveProps, attributes, friction) => {
@@ -26,7 +27,10 @@ export const LEVELS = Object.freeze({
     1: {
         music: 'audio/ROBLOX Music - badliz - The Great Strategy (ROBLOX Theme Song).mp3',
         parallax: [
-            
+            // {
+            //     image: 'images/heartcake.png',
+            //     scrollSpeed: .05,
+            // },
         ],
         powerUps: [],
         bounds: { minX: 0, maxX: 4500, minY: 0, maxY: 800 },
@@ -73,6 +77,14 @@ export const LEVELS = Object.freeze({
             platform(2700, 100, 1200, 1200, PLATFORM_TYPES.GRASS),
         ],
         blocks: [
+            // 3121.9698896447094, y: 56
+            block(1562, 670, BLOCK_TYPES.SPIKE, 20, 30),
+
+            block(2700, 67, BLOCK_TYPES.SPIKE, 50, 40),
+            block(2900, 37, BLOCK_TYPES.SPIKE, 50, 70),
+            block(3100, 67, BLOCK_TYPES.SPIKE, 50, 40),
+            block(3300, 7, BLOCK_TYPES.SPIKE, 50, 100),
+
             block(500, 750, BLOCK_TYPES.BOUNCE_LANTERN),
             block(1900, 850, BLOCK_TYPES.BOUNCE_LANTERN),
             block(2050, 350, BLOCK_TYPES.BOUNCE_LANTERN),
@@ -80,7 +92,9 @@ export const LEVELS = Object.freeze({
             ...arcCoins(2250, -100, 5, 40),
         ],
         enemies: [
-            enemy(700, 310, ENTITY_TYPES.WALKER),
+            enemy(750, 200, ENTITY_TYPES.WALKER, 100, 100, {cvx: 70}),
+            enemy(2354, -250, ENTITY_TYPES.WALKER, 30, 100, {cvx: 4, maxMovement: 100}),
+            enemy(3000, 0, ENTITY_TYPES.WALKER, 25, 25, {cvx: 2, maxMovement: 200}),
             // enemy(2900, 60, ENTITY_TYPES.WALKER),
             // enemy(3200, 60, ENTITY_TYPES.WALKER),
         ],
@@ -115,7 +129,7 @@ export const LEVELS = Object.freeze({
         enemies: [
             enemy(890, 400, ENTITY_TYPES.WALKER, 80, 100, {cvx: 5}),
             enemy(2800, 0, ENTITY_TYPES.FLYER, 150, 70, {cvx: 2.5}),
-            enemy(4500, 27, ENTITY_TYPES.FLYER, 450, 100, {cvx: 1.5}),
+            enemy(4500, 27, ENTITY_TYPES.FLYER, 400, 100, {cvx: 1.5}),
         ],
     },
     4: {
@@ -152,6 +166,35 @@ export const LEVELS = Object.freeze({
         ],
     },
     5: {
+        on_init({ world, level_definition}) {
+            level_definition._spawnedHealth = 0;
+            level_definition._startTimer = 0;
+            level_definition._positions = [
+                [330, 520],
+                [720, 370],
+                [1450, 740],
+            ];
+        },
+
+        update({ powerUpController, level_definition}) {
+            level_definition._startTimer++;
+
+            console.log(level_definition._startTimer)
+            if (level_definition._startTimer >= 1800 && level_definition._spawnedHealth < 6) {
+                level_definition._startTimer = 0;
+
+                const pos = level_definition._positions[randomInt(0, level_definition._positions.length - 1)];
+                const health_pack = powerUpController.spawn({
+                    type: POWERUP_TYPES.HEALTH,
+                    x: pos[0],
+                    y: pos[1],
+                })
+                if (!health_pack) return;
+
+                level_definition._spawnedHealth++;
+            } 
+        },
+
         music: 'audio/World 8 Bowser Theme - Music From Super Mario 3D World OST (Original Unextended Version).mp3',
         parallax: [],
         powerUps: [
@@ -185,5 +228,6 @@ function arcCoins(startX, y, count, spacing) {
 export function getLevelDefinition(levelNumber) {
     const source = LEVELS[levelNumber];
     if (!source) throw new Error(`Unknown level: ${levelNumber}`);
-    return structuredClone(source);
+    return source;
+    // return structuredClone(source);
 }

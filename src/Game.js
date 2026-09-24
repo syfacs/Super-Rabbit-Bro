@@ -1,4 +1,4 @@
-import { GAME_STATES } from './config/constants.js';
+import { GAME_STATES, CAMERA } from './config/constants.js';
 import { ASSET_URLS, loadAssets } from './config/assets.js';
 import { LEVELS, getLevelDefinition } from './data/levels.js';
 import { PLAYER_ANIMATIONS } from './data/playerAnimations.js';
@@ -13,6 +13,7 @@ import { WorldController } from './controllers/WorldController.js';
 import { PhysicsController } from './controllers/PhysicsController.js';
 import { UIController } from './controllers/UIController.js';
 import { BackgroundRenderer } from './render/BackgroundRenderer.js';
+import { GX_SDK_HOOKER } from './gx-sdk/hook.js';
 
 export class Game {
     constructor(canvas) {
@@ -24,7 +25,7 @@ export class Game {
         this.currentLevel = 1;
         this.score = 0;
         this.coinsCollected = 0;
-        this.camera = { x: 0, y: 0 };
+        this.camera = { x: 0, y: 0, zoom: CAMERA.zoom, viewHeight: CAMERA.viewHeight };
         this.bounds = { minX: 0, maxX: 4000, minY: -1000, maxY: 1000 };
         this.spawn = { x: 0, y: 0 };
         this.world = { platforms: [], blockEntities: [] };
@@ -53,9 +54,27 @@ export class Game {
         this.assets = loadAssets(ASSET_URLS);
 
         window.addEventListener('resize', () => this.resize());
+        window.matchMedia('(max-width: 900px), (pointer: coarse)').addEventListener?.('change', () => this.updateCameraZoom());
         document.getElementById('start-btn')?.addEventListener('click', () => this.startOrRestart());
         document.getElementById('restart-btn')?.addEventListener('click', () => this.restartLevel());
         this.resize();
+        this.updateCameraZoom();
+    }
+
+    updateCameraZoom() {
+        const isMobile = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+        this.camera.zoom = isMobile ? CAMERA.mobileZoom : CAMERA.zoom;
+        this.camera.viewHeight = isMobile ? CAMERA.mobileViewHeight : CAMERA.viewHeight;
+        this.updateCamera();
+    }
+    
+    updateCamera() {
+        const viewWidth = this.width / this.camera.zoom;
+        const viewHeight = this.height / this.camera.zoom;
+        const targetX = Math.max(this.bounds.minX - 100, Math.min(this.player.x - viewWidth / 2, this.bounds.maxX - viewWidth + 100));
+        const targetY = Math.max(this.bounds.minY, Math.min(this.player.y - viewHeight / this.camera.viewHeight, this.bounds.maxY - viewHeight + 200));
+        this.camera.x += (targetX - this.camera.x) * 0.12;
+        this.camera.y += (targetY - this.camera.y) * 0.12;
     }
 
     resize() {
@@ -67,6 +86,7 @@ export class Game {
     }
 
     startOrRestart() {
+        GX_SDK_HOOKER.gameStartEvent()
         this.audio.init();
         this.ui.hideOverlay();
         this.score = 0;
@@ -82,18 +102,13 @@ export class Game {
     }
 
     restartLevel() {
-        if (this.state === GAME_STATES.START) return this.startOrRestart();
-        this.audio.init();
-        this.ui.hideOverlay();
-        this.deathEffectTimer = 0;
-        this.player.resetStats(this.playerStats);
-        this.loadLevel(this.initialLevel);
-        this.state = GAME_STATES.PLAYING;
-        if (!this.animationId) this.loop();
+        this.startOrRestart();
     }
 
     loadLevel(levelNumber) {
         if (!LEVELS[levelNumber]) return;
+        GX_SDK_HOOKER.gameLoadLevelEvent()
+
         const definition = getLevelDefinition(levelNumber);
         this.currentLevel = levelNumber;
         this.particles.clear();
@@ -102,6 +117,8 @@ export class Game {
         this.world = this.worldController.build(definition);
         this.bounds = this.world.bounds;
         this.spawn = this.world.spawn;
+
+        definition.on_init?.({...this, level_definition: definition});
 
         for (const enemy of definition.enemies ?? []) this.entityController.spawn(enemy);
         for (const powerUp of definition.powerUps ?? []) this.powerUpController.spawn(powerUp);
@@ -115,8 +132,10 @@ export class Game {
         this.player.surfaceFriction = 0.82;
         this.player.jumpForce = levelNumber === 5 ? -18 : -14.5;
 
-        this.camera.x = this.player.x - this.width / 2;
-        this.camera.y = this.player.y - this.height / 1.5;
+        const viewWidth = this.width / this.camera.zoom;
+        const viewHeight = this.height / this.camera.zoom;
+        this.camera.x = this.player.x - viewWidth / 2;
+        this.camera.y = this.player.y - viewHeight / 1.5;
         this.audio.setMusic(this.world.music);
         this.ui.update(this.player, this);
     }
@@ -141,7 +160,8 @@ export class Game {
     finishDeathSequence() {
         this.effects.gameover();
         this.state = GAME_STATES.GAMEOVER;
-        this.ui.showOverlay('Game Over', `The mooncakes overwhelmed you...\nTime: ${this.getFormattedTime()}`, 'Restart Level');
+        GX_SDK_HOOKER.gameDeathEvent('Game Over', `The mooncakes overwhelmed you...\nTime: ${this.getFormattedTime()}`, 'Restart Level');
+
     }
 
     getElapsedTime() {
@@ -178,13 +198,16 @@ export class Game {
 
     update() {
         if (this.input.consume('restart')) this.restartLevel();
-            if (this.input.consume('logPos')) console.log(`x: ${this.player.x}, y: ${this.player.y}`);
+        if (this.input.consume('logPos')) console.log(`x: ${this.player.x}, y: ${this.player.y}`);
 
         if ((this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.TRANSITION) && this.state !== GAME_STATES.DYING) {
             this.elapsedTime = (performance.now() - this.timerStartedAt);
         }
 
         if (this.state === GAME_STATES.PLAYING) {
+            const level_definition = getLevelDefinition(this.currentLevel);
+            level_definition.update?.({...this, level_definition});
+
             this.playerController.update(this.player, this);
             this.world.platforms.forEach(platform => platform.update(this));
             const entityContext = {
@@ -214,13 +237,6 @@ export class Game {
         }
     }
 
-    updateCamera() {
-        const targetX = Math.max(this.bounds.minX - 100, Math.min(this.player.x - this.width / 2, this.bounds.maxX - this.width + 100));
-        const targetY = Math.max(this.bounds.minY, Math.min(this.player.y - this.height / 1.5, this.bounds.maxY - this.height + 200));
-        this.camera.x += (targetX - this.camera.x) * 0.12;
-        this.camera.y += (targetY - this.camera.y) * 0.12;
-    }
-
     draw() {
         const ctx = this.ctx;
         ctx.globalAlpha = 1;
@@ -230,7 +246,9 @@ export class Game {
         this.background.draw({ width: this.width, height: this.height, camera: this.camera, level: this.currentLevel, definition: LEVELS[this.currentLevel] });
 
         ctx.save();
-        ctx.translate(-this.camera.x, -this.camera.y);
+        ctx.translate(this.width / 2, this.height / 2);
+        ctx.scale(this.camera.zoom, this.camera.zoom);
+        ctx.translate(-this.camera.x - (this.width / this.camera.zoom) / 2, -this.camera.y - (this.height / this.camera.zoom) / 2);
         this.world.blockEntities.forEach(entity => entity.draw(ctx, this.assets));
         this.world.platforms.forEach(platform => platform.draw(ctx, this.assets));
         this.powerUpController.draw(ctx, this.assets);
