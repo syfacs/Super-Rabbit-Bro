@@ -1,3 +1,4 @@
+export const LeaderboardURL = "https://backendsrbapigateway.guoxin.win/leaderboard";
 export function callToAsync(callable, ...args) {
     (async () => {
         await callable(...args);
@@ -6,7 +7,7 @@ export function callToAsync(callable, ...args) {
 export async function updateLeaderboard(username, score, coinsCollected, level, health, time) {
     try {
         if (health == 0) return;
-        await fetch("https://backendsrbapigateway.guoxin.win/leaderboard/update", {
+        await fetch(LeaderboardURL + "/update", {
             method: "post",
             headers: {
                 'Content-Type': 'application/json'
