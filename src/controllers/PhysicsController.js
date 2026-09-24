@@ -9,6 +9,14 @@ export class PhysicsController {
         this.terminalVelocity = PHYSICS.terminalVelocity;
     }
 
+    getVelocityX(body) {
+        return body.getVelocityX?.() ?? body.vx + (body.cvx ?? 0)
+    }
+
+    getVelocityY(body) {
+        return body.getVelocityY?.() ?? body.vy + (body.cvy ?? 0)
+    }
+
     updatePlayer(player, world) {
         this.moveBody(player, world.platforms, {
             allowGravity: false,
@@ -36,17 +44,17 @@ export class PhysicsController {
     moveBody(body, platforms, { allowGravity = true, onGround } = {}) {
         if (allowGravity) body.vy = Math.min(body.vy + this.gravity, this.terminalVelocity);
 
-        if (body.vy < 0) body.supportPlatform = null;
+        if (this.getVelocityY(body) < 0) body.supportPlatform = null;
         const supportBeforeMove = body.supportPlatform;
         this.applySupportMotion(body);
         const previous = { x: body.x, y: body.y };
 
-        body.x += body.vx;
+        body.x += this.getVelocityX(body);
         this.resolveHorizontal(body, platforms);
 
-        body.y += body.vy;
+        body.y += this.getVelocityY(body);
         let groundedPlatform = this.resolveVertical(body, platforms, previous);
-        if (!groundedPlatform && supportBeforeMove && body.vy >= 0) {
+        if (!groundedPlatform && supportBeforeMove && this.getVelocityY(body) >= 0) {
             const supported = body.x + body.width > supportBeforeMove.x + 0.01 &&
                 body.x < supportBeforeMove.x + supportBeforeMove.width - 0.01 &&
                 Math.abs(body.y + body.height - supportBeforeMove.y) <= 2;
@@ -74,15 +82,59 @@ export class PhysicsController {
     }
 
     resolveHorizontal(body, platforms) {
-        for (const platform of platforms) {
-            if (platform.getCollisionMode() !== 'solid') continue;
-            if (!intersects(body, platform)) continue;
+    const previousX = body.x - this.getVelocityX(body);
 
-            if (body.vx > 0) body.x = platform.x - body.width;
-            else if (body.vx < 0) body.x = platform.x + platform.width;
+    const previousLeft = previousX;
+    const previousRight = previousX + body.width;
+
+    const currentLeft = body.x;
+    const currentRight = body.x + body.width;
+
+    const bodyTop = body.y;
+    const bodyBottom = body.y + body.height;
+
+    for (const platform of platforms) {
+        if (platform.getCollisionMode() !== 'solid') continue;
+
+        const platformLeft = platform.x;
+        const platformRight = platform.x + platform.width;
+        const platformTop = platform.y;
+        const platformBottom = platform.y + platform.height;
+
+        // The body must actually overlap the platform vertically.
+        const verticalOverlap =
+            bodyBottom > platformTop &&
+            bodyTop < platformBottom;
+
+        if (!verticalOverlap) continue;
+
+        // Moving right:
+        // The player's previous right edge was outside the platform,
+        // and the current right edge has crossed into it.
+        if (
+            this.getVelocityX(body) > 0 &&
+            previousRight <= platformLeft &&
+            currentRight > platformLeft
+        ) {
+            body.x = platformLeft - body.width;
             body.vx = 0;
+            continue;
+        }
+
+        // Moving left:
+        // The player's previous left edge was outside the platform,
+        // and the current left edge has crossed into it.
+        if (
+            this.getVelocityX(body) < 0 &&
+            previousLeft >= platformRight &&
+            currentLeft < platformRight
+        ) {
+            body.x = platformRight;
+            body.vx = 0;
+            continue;
         }
     }
+}
 
     resolveVertical(body, platforms, previous) {
         let groundedPlatform = null;
@@ -98,11 +150,11 @@ export class PhysicsController {
             const previousTop = previous.y;
             const currentTop = body.y;
 
-            if (body.vy >= 0 && previousBottom <= platform.y + 15 && currentBottom >= platform.y && (mode === 'top' || mode === 'solid')) {
+            if (this.getVelocityY(body) >= 0 && previousBottom <= platform.y + 15 && currentBottom >= platform.y && (mode === 'top' || mode === 'solid')) {
                 body.y = platform.y - body.height;
                 body.vy = 0;
                 groundedPlatform = platform;
-            } else if (body.vy < 0 && mode === 'solid' && previousTop >= platform.y + platform.height && currentTop <= platform.y + platform.height) {
+            } else if (this.getVelocityY(body) < 0 && mode === 'solid' && previousTop >= platform.y + platform.height && currentTop <= platform.y + platform.height) {
                 body.y = platform.y + platform.height;
                 body.vy = 0;
             }
@@ -125,9 +177,9 @@ export class PhysicsController {
         for (const entity of entities) {
             if (entity.markedForDeletion || !intersects(player, entity)) continue;
             const collision = entity.getCollisionProfile();
-            const previousBottom = player.y + player.height - player.vy;
+            const previousBottom = player.y + player.height - this.getVelocityY(player);
             const enemyMiddle = entity.y + entity.height * 0.5;
-            const isStomp = player.vy > 0 && previousBottom <= enemyMiddle;
+            const isStomp = this.getVelocityY(player) > 0 && previousBottom <= enemyMiddle;
 
             if (isStomp && collision.stompable && entity.invulnTimer <= 0) this.stompEntity(player, entity, collision, world);
             else if (collision.damagePlayer && entity.invulnTimer <= 0) player.takeDamage(entity.x + entity.width / 2, { ...world, collision });
@@ -149,8 +201,8 @@ export class PhysicsController {
     resolvePlayerBlockEntities(player, blockEntities, world) {
         for (const entity of blockEntities) {
             if (entity.markedForDeletion || !intersects(player, entity)) continue;
-            const previousBottom = player.y + player.height - player.vy;
-            const isDescending = player.vy >= 0;
+            const previousBottom = player.y + player.height - this.getVelocityY(player);
+            const isDescending = this.getVelocityY(player) >= 0;
             const isTopBounce = isDescending && previousBottom < entity.y + entity.height / 2;
             if (entity.requiresTopCollision() && !isTopBounce) continue;
             entity.onPlayerCollision({ player, physics: this, game: world.game, effects: this.effects, particles: this.particles });
@@ -171,7 +223,7 @@ export class PhysicsController {
             player.vx = 0;
             player.vy = 0;
         }
-        player.takeDamage(player.x, world);
+        player.takeDamage(player.x, { ...world, collision: {bypassIFrame: true, bypassImmunity: true} });
         return true;
     }
 }
