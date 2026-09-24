@@ -5,6 +5,7 @@ export function callToAsync(callable, ...args) {
 }
 export async function updateLeaderboard(username, score, coinsCollected, level, health, time) {
     try {
+        if (health == 0) return;
         await fetch("https://backendsrbapigateway.guoxin.win/leaderboard/update", {
             method: "post",
             headers: {
