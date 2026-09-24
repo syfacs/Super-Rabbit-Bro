@@ -107,8 +107,6 @@ export class Game {
 
     loadLevel(levelNumber) {
         if (!LEVELS[levelNumber]) return;
-        GX_SDK_HOOKER.gameLoadLevelEvent()
-
         const definition = getLevelDefinition(levelNumber);
         this.currentLevel = levelNumber;
         this.particles.clear();
@@ -138,6 +136,7 @@ export class Game {
         this.camera.y = this.player.y - viewHeight / 1.5;
         this.audio.setMusic(this.world.music);
         this.ui.update(this.player, this);
+        GX_SDK_HOOKER.gameLoadLevelEvent()
     }
 
     requestLevelTransition() {

@@ -25,7 +25,8 @@ export async function updateLeaderboard(username, score, coinsCollected, level, 
         });
     }
     catch (_) {
-        alert("Faild to update leaderboard! Your score will not be saved!");
+        
+        alert("Faild to update leaderboard!");
     }
 }
 export function randomChance(min, max) {
