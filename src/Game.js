@@ -190,7 +190,7 @@ export class Game {
     finishDeathSequence() {
         this.effects.gameover();
         this.state = GAME_STATES.GAMEOVER;
-        GX_SDK_HOOKER.gameDeathEvent('Game Over', `The mooncakes overwhelmed you...\nTime: ${this.getFormattedTime()} | Total Time: ${this.getFormattedTime(this.totalElapsedTime)}`, 'Restart Level');
+        GX_SDK_HOOKER.gameDeathEvent('Game Over', `The mooncakes overwhelmed you...<br/>Time: ${this.getFormattedTime()}<br/>Total Time: ${this.getFormattedTime(this.totalElapsedTime)}`, 'Restart Level');
     }
 
     getElapsedTime() {
@@ -221,7 +221,7 @@ export class Game {
             this.effects.win();
             this.timerStartedAt = 0;
             this.state = GAME_STATES.VICTORY;
-            this.ui.showOverlay('Victory!', `You defeated the King and saved the festival!\nTime: ${this.getFormattedTime()} | Total Time: ${this.getFormattedTime(this.totalElapsedTime)} | Score: ${this.score}`, 'Play Again');
+            this.ui.showOverlay('Victory!', `You defeated the King and saved the festival!<br/>Time: ${this.getFormattedTime()}<br/>Total Time: ${this.getFormattedTime(this.totalElapsedTime)}<br/>Score: ${this.score}<br/>Game by <b>Nicholas Lim</b> and <b>Chan Gou Xin</b>`, 'Play Again');
             GX_SDK_HOOKER.gameLoadLevelEvent()
         }
         this.ui.update(this.player, this);
@@ -231,14 +231,12 @@ export class Game {
         if (this.input.consume('restart')) this.restartLevel();
         if (this.input.consume('logPos')) console.log(`x: ${this.player.x}, y: ${this.player.y}`);
 
-        if (this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.TRANSITION) {
-            this.elapsedTime += deltaTime;
-            this.totalElapsedTime += deltaTime;
-        }
-
         this.particles.update();
 
         if (this.state === GAME_STATES.PLAYING) {
+            this.elapsedTime += deltaTime;
+            this.totalElapsedTime += deltaTime;
+    
             const level_definition = getLevelDefinition(this.currentLevel);
             level_definition.update?.({...this, level_definition});
 

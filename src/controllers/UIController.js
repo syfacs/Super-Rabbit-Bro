@@ -22,7 +22,7 @@ export class UIController {
 
     showOverlay(title, description, buttonText) {
         this.title.textContent = title;
-        this.description.textContent = description;
+        this.description.innerHTML = description;
         this.button.textContent = buttonText;
         this.overlay.classList.remove('hidden');
     }

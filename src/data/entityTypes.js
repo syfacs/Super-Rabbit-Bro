@@ -36,12 +36,12 @@ export const ENTITY_TYPES_DATA = Object.freeze({
     [ENTITY_TYPES.BOSS]: {
         width: 200,
         height: 155,
-        maxHp: 10,
+        maxHp: 11,
         cvx: 0,
         physicsMode: 'dynamic',
 
         update(entity, context) {
-            entity.speed_mul = entity.hp >= entity.maxHp * .5 ? 1 : entity.hp >= entity.maxHp * .25 ? 1.4 : entity.hp > 1 ? 1.6 : 3;
+            entity.speed_mul = entity.hp >= entity.maxHp * .5 ? 1 : entity.hp >= entity.maxHp * .25 ? 1.2 : entity.hp > 1 ? 1.5 : 2.1;
         },
 
         collision: {
