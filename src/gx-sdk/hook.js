@@ -23,14 +23,14 @@ export class GX_SDK_HOOKER {
       this.gameInstance.run();
     });
   }
-  static gameStartEvent() {
+  static gameStartEvent(prevLevel) {
     if (this.isNewGame === true) {
       this.isNewGame = false;
       return;
     }
     const score = this.gameInstance.score;
     const coins = this.gameInstance.coinsCollected;
-    const level = this.gameInstance.currentLevel;
+    const level = prevLevel ?? this.gameInstance.currentLevel;
     const health = this.gameInstance.player.healt;
     const time = this.gameInstance.getElapsedTime();
     callToAsync(() => {

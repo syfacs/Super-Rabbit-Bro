@@ -86,6 +86,7 @@ export class Game {
     }
 
     startOrRestart() {
+        console.log('finish')
         this.audio.init();
         this.ui.hideOverlay();
         this.score = 0;
@@ -105,8 +106,8 @@ export class Game {
     }
 
     loadLevel(levelNumber) {
-        if (!LEVELS[levelNumber]) return;
-        GX_SDK_HOOKER.gameLoadLevelEvent()
+        if (!LEVELS[levelNumber]) return false;
+        
         const definition = getLevelDefinition(levelNumber);
         this.currentLevel = levelNumber;
         this.particles.clear();
@@ -136,6 +137,8 @@ export class Game {
         this.camera.y = this.player.y - viewHeight / 1.5;
         this.audio.setMusic(this.world.music);
         this.ui.update(this.player, this);
+
+        return true;
     }
 
     requestLevelTransition() {
@@ -144,8 +147,11 @@ export class Game {
         this.effects.coin();
         this.transitionTimer = setTimeout(() => {
             this.transitionTimer = null;
-            this.loadLevel(this.currentLevel + 1);
-            this.state = GAME_STATES.PLAYING;
+            const success = this.loadLevel(this.currentLevel + 1);
+            if (success === true) {
+                this.state = GAME_STATES.PLAYING;
+                GX_SDK_HOOKER.gameLoadLevelEvent(this.currentLevel - 1);
+            }
         }, 1500);
     }
 
