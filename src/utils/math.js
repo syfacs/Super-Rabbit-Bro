@@ -22,3 +22,7 @@ export function weightedRandom(entries) {
 export function clamp(x, min, max) {
     return Math.max(Math.min(x, max), min)
 }
+
+export function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}

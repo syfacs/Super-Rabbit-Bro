@@ -37,7 +37,7 @@ export class Entity {
         this.sprite = new SpriteSheetController();
         
         objectAssign(this, options);
-
+        
         this.startX = this.x;
         this.startY = this.y;
     }
