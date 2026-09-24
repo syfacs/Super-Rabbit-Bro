@@ -7,10 +7,17 @@ export class Player {
         objectAssign(this, {
             x: 0, y: 0, width: 64, height: 44,
             grounded: false, wasGrounded: false, facingRight: true,
-            vx: 0, vy: 0, speed: 5.5, jumpForce: -14.5,
+            speed: 5.5, jumpForce: -14.5,
+
+            // dynamic velocity
+            vx: 0, vy: 0,
+
+            // constant velocity
+            cvx: 0, cvy: 0,
+            
             max_health: 3, health: 3,
             invulnTimer: 0, knockbackTimer: 0, deathRotation: 0,
-            iframe: 200, stun: 35,
+            iframe: 80, stun: 35,
             state: PLAYER_STATES.IDLE,
             previousState: PLAYER_STATES.IDLE,
             landedTimer: 0,
@@ -21,6 +28,14 @@ export class Player {
         });
         objectAssign(this, options);
         this.sprite = new SpriteSheetController();
+    }
+
+    getVelocityX() {
+        return this.vx + this.cvx
+    }
+
+    getVelocityY() {
+        return this.vy + this.cvy
     }
 
     resetStats(options = {}) {
@@ -62,13 +77,13 @@ export class Player {
         }
 
         if (!this.grounded) {
-            this.setState(this.vy < 0 ? PLAYER_STATES.JUMP : PLAYER_STATES.FALLING);
+            this.setState(this.getVelocityY() < 0 ? PLAYER_STATES.JUMP : PLAYER_STATES.FALLING);
             return;
         }
 
         if (this.landedTimer > 0) return;
-        if (this.vx < -0.2) this.setState(PLAYER_STATES.MOVING_LEFT);
-        else if (this.vx > 0.2) this.setState(PLAYER_STATES.MOVING_RIGHT);
+        if (this.getVelocityX() < -0.2) this.setState(PLAYER_STATES.MOVING_LEFT);
+        else if (this.getVelocityX() > 0.2) this.setState(PLAYER_STATES.MOVING_RIGHT);
         else this.setState(PLAYER_STATES.IDLE);
     }
 
@@ -85,18 +100,19 @@ export class Player {
     }
 
     takeDamage(sourceX, { game, effects, particles, collision = {} }) {
-        if (this.invulnTimer > 0 || this.powerUpModifiers.damageImmune || game.state !== 'PLAYING') return;
-        this.health -= collision.stompDamage ?? 1;
+        const bypassIFrame = collision.bypassIFrame === true;
+        if ((!bypassIFrame && this.invulnTimer > 0) || (collision.bypassImmunity !== true && this.powerUpModifiers.damageImmune) || game.state !== 'PLAYING') return;
+        this.health -= collision.damage ?? 1;
 
         if (this.health <= 0) {
             this.die({ game, effects });
             return;
         }
 
-        this.invulnTimer = this.iframe;
-        this.knockbackTimer = collision.stun ?? this.stun;
-        this.vy = -10;
-        this.vx = this.x < sourceX ? -10 : 10;
+        this.invulnTimer = !bypassIFrame ? this.iframe : this.invulnTimer;
+        this.knockbackTimer = collision.stun ?? !bypassIFrame ? this.stun : this.knockbackTimer;
+        this.vy = -10 * (collision.knockbackYMul ?? 1);
+        this.vx = (this.x < sourceX ? -10 : 10) * (collision.knockbackXMul ?? 1);
         effects.hurt();
         particles.spawn(this.x + this.width / 2, this.y + this.height / 2, '#EF4444', 40);
     }

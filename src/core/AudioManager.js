@@ -29,7 +29,7 @@ export class AudioManager {
         this.bgm.pause();
     }
 
-    playQuickSound(src, key) {
+    playQuickSound(src, key=crypto.randomUUID) {
         const main = this;
 
         const data = {

@@ -6,10 +6,11 @@ const collectParticles = (particles, player, color) => {
 
 export const POWER_UP_TYPES_DATA = Object.freeze({
     [POWERUP_TYPES.HEALTH]: {
-        width: 28, height: 28, asset: 'powerUpHealth', duration: 0, score: 100,
+        width: 40, height: 40, asset: 'powerUpHealth', duration: 0, score: 100,
         onCollect({ player, game, effects, particles }) {
             player.health = Math.min(player.max_health, player.health + 1);
             game.score += 100; effects.coin?.(); collectParticles(particles, player, '#EF4444');
+            game.audio.playQuickSound("audio/01-power-up-mario.mp3");
         },
         drawFallback(ctx, powerUp) {
             ctx.fillStyle = '#EF4444'; ctx.beginPath();

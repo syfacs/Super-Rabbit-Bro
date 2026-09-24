@@ -55,7 +55,7 @@ export class SpriteSheetController {
         }
         else if (typeof frame !== "object") return {};
 
-        return frame;
+        return {...frame, image: assets?.[frame.image] ?? null};
     }
 
     hasRenderableFrame(assets) {
@@ -70,17 +70,14 @@ export class SpriteSheetController {
 
         const {
             addRotation = 0,
-            rotation: overwriteRotation,
-            width: overwriteWidth,
-            height: overwriteHeight,
+            overwriteRotation: crotation = rotation, // (overwriteRotation ?? rotation) as rotation | (a ?? b) as name
+            overwriteWidth: cwidth = width,
+            overwriteHeight: cheight = height,
         } = options;
-
-        const cwidth = overwriteWidth ?? width;
-        const cheight = overwriteHeight ?? height;
 
         ctx.save();
         ctx.translate(x + cwidth / 2, y + cheight / 2);
-        if (rotation) ctx.rotate((overwriteRotation ?? rotation) + addRotation);
+        if (rotation) ctx.rotate(crotation + addRotation);
         if (flipX) ctx.scale(-1, 1);
         ctx.drawImage(image, -cwidth / 2, -cheight / 2, cwidth, cheight);
         ctx.restore();

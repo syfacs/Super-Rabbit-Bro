@@ -14,3 +14,5 @@ fix sprite sheet controller
 
 -- new:
 fix timer not showing when you die or beat the game
+
+make more levels (or expand levels, make them more unique)
