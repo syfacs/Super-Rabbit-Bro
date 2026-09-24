@@ -5,7 +5,7 @@ export function callToAsync(callable, ...args) {
 }
 export async function updateLeaderboard(username, score, coinsCollected, level, health, time) {
     try {
-        await fetch("http://localhost:8000/leaderboard/update", {
+        await fetch("http://backend.srb.guoxin.win///leaderboard/update", {
             method: "post",
             headers: {
                 'Content-Type': 'application/json'
