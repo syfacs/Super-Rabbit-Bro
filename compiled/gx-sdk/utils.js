@@ -29,8 +29,5 @@ export async function updateLeaderboard(username, score, coinsCollected, level, 
     }
 }
 export function randomChance(min, max) {
-    const minCeiled = Math.ceil(min);
-    const maxFloored = Math.floor(max);
-    // The maximum is inclusive and the minimum is inclusive
-    return Math.floor(Math.random() * (maxFloored - minCeiled + 1)) + minCeiled;
+    return Math.floor(Math.random() * (Math.floor(max) - Math.ceil(min) + 1)) + Math.ceil(min);
 }

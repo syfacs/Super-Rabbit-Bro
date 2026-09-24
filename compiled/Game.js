@@ -139,7 +139,7 @@ export class Game {
     finishDeathSequence() {
         this.effects.gameover();
         this.state = GAME_STATES.GAMEOVER;
-        this.ui.showOverlay('Game Over', `The mooncakes overwhelmed you...\nTime: ${this.getFormattedTime()}`, 'Restart Level');
+        GX_SDK_HOOKER.gameDeathEvent('Game Over', `The mooncakes overwhelmed you...\nTime: ${this.getFormattedTime()}`, 'Restart Level');
     }
     getElapsedTime() {
         if (!this.timerStartedAt)
