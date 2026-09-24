@@ -85,8 +85,7 @@ export class Game {
         this.background.resize(this.width, this.height);
     }
 
-    startOrRestart(isrestartlevel = false) {
-        if (isrestartlevel==false) GX_SDK_HOOKER.gameStartEvent()
+    startOrRestart() {
         this.audio.init();
         this.ui.hideOverlay();
         this.score = 0;
@@ -102,11 +101,12 @@ export class Game {
     }
 
     restartLevel() {
-        this.startOrRestart(true);
+        this.startOrRestart();
     }
 
     loadLevel(levelNumber) {
         if (!LEVELS[levelNumber]) return;
+        GX_SDK_HOOKER.gameLoadLevelEvent()
         const definition = getLevelDefinition(levelNumber);
         this.currentLevel = levelNumber;
         this.particles.clear();
@@ -136,7 +136,6 @@ export class Game {
         this.camera.y = this.player.y - viewHeight / 1.5;
         this.audio.setMusic(this.world.music);
         this.ui.update(this.player, this);
-        GX_SDK_HOOKER.gameLoadLevelEvent()
     }
 
     requestLevelTransition() {
@@ -191,6 +190,7 @@ export class Game {
             this.timerStartedAt = 0;
             this.state = GAME_STATES.VICTORY;
             this.ui.showOverlay('Victory!', `You defeated the King and saved the festival!\nTime: ${this.getFormattedTime()} | Score: ${this.score}`, 'Play Again');
+            GX_SDK_HOOKER.gameLoadLevelEvent()
         }
         this.ui.update(this.player, this);
     }
