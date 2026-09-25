@@ -35,7 +35,7 @@ export const ENTITY_TYPES_DATA = Object.freeze({
         fallbackColor: 'red',
     },
     [ENTITY_TYPES.THUNDRA_BEAST]: {
-        width: 65,
+        width: 80,
         height: 55,
         maxHp: 1,
         cvx: -1.35,
@@ -47,59 +47,60 @@ export const ENTITY_TYPES_DATA = Object.freeze({
         collision: { stompable: true, damagePlayer: true, stompScore: 400 },
         animations: { idle: { frames: [], frameDuration: 10 }, fall: { frames: [], frameDuration: 10 } },
         fallbackColor: '#dbeafe',
-        draw(ctx, entity) {
-            const { x, y, width, height } = entity;
-            const bob = Math.sin((entity.x + entity.y) * 0.04) * 2;
-            const bodyX = x + width * 0.12;
-            const bodyY = y + height * 0.2 + bob;
-            const bodyW = width * 0.76;
-            const bodyH = height * 0.68;
+        asset: 'thundra_beast',
+        // draw(ctx, entity) {
+        //     const { x, y, width, height } = entity;
+        //     const bob = Math.sin((entity.x + entity.y) * 0.04) * 2;
+        //     const bodyX = x + width * 0.12;
+        //     const bodyY = y + height * 0.2 + bob;
+        //     const bodyW = width * 0.76;
+        //     const bodyH = height * 0.68;
 
-            ctx.save();
-            ctx.fillStyle = '#e0f2fe';
-            ctx.beginPath();
-            ctx.roundRect(bodyX, bodyY, bodyW, bodyH, 18);
-            ctx.fill();
+        //     ctx.save();
+        //     ctx.fillStyle = '#e0f2fe';
+        //     ctx.beginPath();
+        //     ctx.roundRect(bodyX, bodyY, bodyW, bodyH, 18);
+        //     ctx.fill();
 
-            ctx.fillStyle = '#bae6fd';
-            ctx.beginPath();
-            ctx.moveTo(bodyX + 5, bodyY + 18);
-            ctx.lineTo(bodyX - 7, bodyY - 4);
-            ctx.lineTo(bodyX + 18, bodyY + 5);
-            ctx.closePath();
-            ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(bodyX + bodyW - 5, bodyY + 18);
-            ctx.lineTo(bodyX + bodyW + 7, bodyY - 4);
-            ctx.lineTo(bodyX + bodyW - 18, bodyY + 5);
-            ctx.closePath();
-            ctx.fill();
+        //     ctx.fillStyle = '#bae6fd';
+        //     ctx.beginPath();
+        //     ctx.moveTo(bodyX + 5, bodyY + 18);
+        //     ctx.lineTo(bodyX - 7, bodyY - 4);
+        //     ctx.lineTo(bodyX + 18, bodyY + 5);
+        //     ctx.closePath();
+        //     ctx.fill();
+        //     ctx.beginPath();
+        //     ctx.moveTo(bodyX + bodyW - 5, bodyY + 18);
+        //     ctx.lineTo(bodyX + bodyW + 7, bodyY - 4);
+        //     ctx.lineTo(bodyX + bodyW - 18, bodyY + 5);
+        //     ctx.closePath();
+        //     ctx.fill();
 
-            const eyePulse = Math.sin((entity.x + entity.y) * 0.08) * 0.5 + 0.5;
-            ctx.fillStyle = '#0f172a';
-            ctx.beginPath(); ctx.arc(x + width * 0.36, y + height * 0.43 + bob, 5, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(x + width * 0.64, y + height * 0.43 + bob, 5, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = `rgba(255,255,255,${0.45 + eyePulse * 0.4})`;
-            ctx.beginPath(); ctx.arc(x + width * 0.38, y + height * 0.40 + bob, 2, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(x + width * 0.66, y + height * 0.40 + bob, 2, 0, Math.PI * 2); ctx.fill();
+        //     const eyePulse = Math.sin((entity.x + entity.y) * 0.08) * 0.5 + 0.5;
+        //     ctx.fillStyle = '#0f172a';
+        //     ctx.beginPath(); ctx.arc(x + width * 0.36, y + height * 0.43 + bob, 5, 0, Math.PI * 2); ctx.fill();
+        //     ctx.beginPath(); ctx.arc(x + width * 0.64, y + height * 0.43 + bob, 5, 0, Math.PI * 2); ctx.fill();
+        //     ctx.fillStyle = `rgba(255,255,255,${0.45 + eyePulse * 0.4})`;
+        //     ctx.beginPath(); ctx.arc(x + width * 0.38, y + height * 0.40 + bob, 2, 0, Math.PI * 2); ctx.fill();
+        //     ctx.beginPath(); ctx.arc(x + width * 0.66, y + height * 0.40 + bob, 2, 0, Math.PI * 2); ctx.fill();
 
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.moveTo(bodyX + 5, y + height * 0.68 + bob);
-            ctx.quadraticCurveTo(x + width / 2, y + height * 0.78 + bob, bodyX + bodyW - 5, y + height * 0.68 + bob);
-            ctx.stroke();
+        //     ctx.strokeStyle = '#38bdf8';
+        //     ctx.lineWidth = 5;
+        //     ctx.beginPath();
+        //     ctx.moveTo(bodyX + 5, y + height * 0.68 + bob);
+        //     ctx.quadraticCurveTo(x + width / 2, y + height * 0.78 + bob, bodyX + bodyW - 5, y + height * 0.68 + bob);
+        //     ctx.stroke();
 
-            ctx.fillStyle = '#f8fafc';
-            for (let i = 0; i < 5; i++) {
-                const sx = x + 7 + i * 13;
-                const sy = y + height * 0.84 + Math.sin((entity.x + i * 17) * 0.08) * 2;
-                ctx.beginPath();
-                ctx.arc(sx, sy, 2 + (i % 2), 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.restore();
-        },
+        //     ctx.fillStyle = '#f8fafc';
+        //     for (let i = 0; i < 5; i++) {
+        //         const sx = x + 7 + i * 13;
+        //         const sy = y + height * 0.84 + Math.sin((entity.x + i * 17) * 0.08) * 2;
+        //         ctx.beginPath();
+        //         ctx.arc(sx, sy, 2 + (i % 2), 0, Math.PI * 2);
+        //         ctx.fill();
+        //     }
+        //     ctx.restore();
+        // },
     },
     [ENTITY_TYPES.BOSS]: {
         width: 200,

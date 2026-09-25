@@ -194,7 +194,7 @@ export class PhysicsController {
 
         this.particles.spawn(entity.x + entity.width / 2, entity.y + entity.height / 2, '#FBBF24', 20);
         this.effects.stomp();
-        player.vy = player.jumpForce * 0.8;
+        player.vy = player.jumpForce * (entity.stompJumpForce ?? collision.jumpForce ?? 1);
 
         if (entity.hp && entity.hp > 1) {
             entity.hp -= 1;

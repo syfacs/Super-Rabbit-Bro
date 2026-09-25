@@ -44,7 +44,7 @@ export class Game {
         this.accumulator = 0;
         this.FIXED_TIMESTEP = 1000 / 155;
         this.MAX_FRAME_DELTA = 250;
-
+        
         this.input = new Input();
         this.audio = new AudioManager();
         this.effects = this.audio.createEffects();
@@ -81,10 +81,14 @@ export class Game {
         this.updateCameraZoom();
     }
 
+    isMobile() {
+        return window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
+    }
+
     updateCameraZoom() {
-        const isMobile = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;
-        this.camera.zoom = isMobile ? CAMERA.mobileZoom : CAMERA.zoom;
-        this.camera.viewHeight = isMobile ? CAMERA.mobileViewHeight : CAMERA.viewHeight;
+        const mobile = window.matchMedia('(max-width: 900px), (pointer: coarse)').matches;;
+        this.camera.zoom = mobile ? CAMERA.mobileZoom : CAMERA.zoom;
+        this.camera.viewHeight = mobile ? CAMERA.mobileViewHeight : CAMERA.viewHeight;
         this.updateCamera();
     }
     
@@ -220,7 +224,7 @@ export class Game {
             this.effects.win();
             this.timerStartedAt = 0;
             this.state = GAME_STATES.VICTORY;
-            this.ui.showOverlay('Victory!', `You defeated the King and saved the festival!<br/>Time: ${this.getFormattedTime()}<br/>Total Time: ${this.getFormattedTime(this.totalElapsedTime)}<br/>Score: ${this.score}<br/>Game by <b style="color: red">Nicholas Lim</b> and <b style="color: red">Chan Gou Xin</b>`, 'Play Again');
+            this.ui.showOverlay('Victory!', `You defeated the King and saved the festival!<br/>Time: ${this.getFormattedTime()}<br/>Total Time: ${this.getFormattedTime(this.totalElapsedTime)}<br/>Score: ${this.score}<br/>Game by <b style="color: red">Nicholas Lim</b> and <b style="color: red">Chan Guo Xin</b>`, 'Play Again');
             GX_SDK_HOOKER.gameLoadLevelEvent()
         }
         this.ui.update(this.player, this);
@@ -233,6 +237,7 @@ export class Game {
         this.particles.update();
 
         if (this.state === GAME_STATES.PLAYING) {
+            this.FIXED_TIMESTEP = 1000 / (this.isMobile() ? 120 : 155);
             this.elapsedTime += deltaTime;
             this.totalElapsedTime += deltaTime;
 
