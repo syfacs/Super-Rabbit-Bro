@@ -8,6 +8,7 @@ export class Player {
             x: 0, y: 0, width: 64, height: 44,
             grounded: false, wasGrounded: false, facingRight: true,
             speed: 5.5, jumpForce: -14.5,
+            defaultSpeed: 5.5, defaultJumpForce: -14.5,
 
             // dynamic velocity
             vx: 0, vy: 0,
@@ -47,6 +48,8 @@ export class Player {
         this.wasGrounded = false;
         this.groundPlatform = null;
         this.supportPlatform = null;
+        this.speed = this.defaultSpeed;
+        this.jumpForce = this.defaultJumpForce;
         this.invulnTimer = 0;
         this.knockbackTimer = 0;
         this.deathRotation = 0;

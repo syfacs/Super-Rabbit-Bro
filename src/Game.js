@@ -142,6 +142,8 @@ export class Game {
         this.world = this.worldController.build(definition);
         this.bounds = this.world.bounds;
         this.spawn = this.world.spawn;
+        this.player.speed = this.player.defaultSpeed;
+        this.player.jumpForce = this.player.defaultJumpForce;
 
         // reset elapsed time
         this.elapsedTime = 0;
@@ -267,7 +269,7 @@ export class Game {
             this.player.updateState(this.state);
             this.player.updateAnimation(PLAYER_ANIMATIONS);
             this.player.y += this.player.vy;
-            this.player.deathRotation += 0.15;
+            this.player.deathRotation += 0.11;
             this.deathEffectTimer += deltaTime;
             if (this.deathEffectTimer >= this.deathEffectDuration + this.gameOverDelay) this.finishDeathSequence();
         }
