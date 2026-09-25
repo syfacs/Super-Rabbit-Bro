@@ -239,7 +239,7 @@ export class Game {
         this.particles.update();
 
         if (this.state === GAME_STATES.PLAYING) {
-            this.FIXED_TIMESTEP = 1000 / (this.isMobile() ? 120 : 155);
+            this.FIXED_TIMESTEP = 1000 / (this.isMobile() ? 140 : 155);
             this.elapsedTime += deltaTime;
             this.totalElapsedTime += deltaTime;
 
