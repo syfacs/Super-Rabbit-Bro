@@ -18,7 +18,7 @@ export class Player {
             
             max_health: 3, health: 3,
             invulnTimer: 0, knockbackTimer: 0, deathRotation: 0,
-            iframe: 90, stun: 30,
+            iframe: 90, stun: 38,
             state: PLAYER_STATES.IDLE,
             previousState: PLAYER_STATES.IDLE,
             landedTimer: 0,

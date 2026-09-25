@@ -138,7 +138,7 @@ export const LEVELS = Object.freeze({
         powerUps: [
             // powerUp(760, 430, POWERUP_TYPES.SPEED),
             powerUp(1785, 206, POWERUP_TYPES.JUMP, 50, 40, {duration: 2500}),
-            powerUp(750, 576, POWERUP_TYPES.HEALTH),
+            // powerUp(750, 576, POWERUP_TYPES.HEALTH),
             powerUp(500, 500, POWERUP_TYPES.HEALTH, 150, 125, {hp: 2}),
             powerUp(5624, 656, POWERUP_TYPES.HEALTH),
             powerUp(7504, 422, POWERUP_TYPES.HEALTH),
