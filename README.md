@@ -37,6 +37,25 @@ src/
     └── BackgroundRenderer.js
 ```
 
+## Worlds and progression
+
+Configure worlds in `src/config/worlds.js`. Each entry has a stable `id`, an optional
+display `name` (defaults to the id), and a `levelSet` pointing to `WORLD_LEVELS` in
+`src/data/levels.js`. For example, set World 1's `name` to `'Autumn Festival'` to
+display that name in the HUD and transition screen.
+
+The six original levels belong to World 1, named `'1'` by default. World 2 has one
+example cloud level, numbered 1. Worlds follow configuration order; levels follow
+their numeric keys. Portals advance to the next level, including across worlds.
+Levels with `completion: 'defeatEnemies'` advance once all enemies are defeated
+(World 1's boss level uses this). Completing the last configured level shows victory.
+The leaderboard uses a continuous level number, so World 2 Level 1 is recorded as 7.
+
+Add level sets to `WORLD_LEVELS` and reference them in the world configuration to
+extend the adventure without changing the game loop. `initialWorld` and
+`initialLevel` on `Game` control where a new run starts; restarting resets that run
+and cancels pending transitions.
+
 ## Adding an enemy
 
 Add a definition to `src/data/entityTypes.js`:
@@ -131,4 +150,7 @@ Enemy-specific behavior remains in the entity dataset; the enemy itself does not
 
 ## Validation
 
-All JavaScript files pass `node --check`. A DOM/canvas stub runtime test successfully loaded and updated all five levels, and a boss stomp test reduced the boss from 15 HP to 14 HP and bounced the player.
+Run `node tests/worlds.mjs` for the DOM/canvas stub runtime checks. These cover all
+seven levels, world names in the HUD, boss progression into World 2, the final
+portal, continuous leaderboard progress, and restart cancellation. All JavaScript
+files also pass `node --check`.

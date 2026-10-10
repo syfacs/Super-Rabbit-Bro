@@ -51,6 +51,7 @@ export class BackgroundRenderer {
     }
 
     draw({ width, height, camera, level, definition }) {
+        level = definition?.backgroundTheme ?? level;
         const ctx = this.ctx;
         ctx.save();
         const gradient = ctx.createLinearGradient(0, 0, 0, height);

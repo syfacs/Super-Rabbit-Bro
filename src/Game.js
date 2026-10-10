@@ -1,6 +1,6 @@
 import { GAME_STATES, CAMERA } from './config/constants.js';
 import { ASSET_URLS, loadAssets } from './config/assets.js';
-import { LEVELS, getLevelDefinition } from './data/levels.js';
+import { WORLDS, LEVEL_SEQUENCE, getWorldLevelDefinition, getLevelIndex, getNextLevel } from './data/worlds.js';
 import { PLAYER_ANIMATIONS } from './data/playerAnimations.js';
 import { Input } from './core/Input.js';
 import { AudioManager } from './core/AudioManager.js';
@@ -23,7 +23,8 @@ export class Game {
         this.width = window.innerWidth;
         this.height = window.innerHeight;
         this.state = GAME_STATES.START;
-        this.currentLevel = 1;
+        this.currentLevel = LEVEL_SEQUENCE[0].level;
+        this.currentWorld = LEVEL_SEQUENCE[0].world;
         this.score = 0;
         this.coinsCollected = 0;
         this.camera = { x: 0, y: 0, zoom: CAMERA.zoom, viewHeight: CAMERA.viewHeight };
@@ -38,7 +39,8 @@ export class Game {
         this.timerStartedAt = 0;
         this.elapsedTime = 0;
         this.totalElapsedTime = 0;
-        this.initialLevel = 1;
+        this.initialLevel = LEVEL_SEQUENCE[0].level;
+        this.initialWorld = LEVEL_SEQUENCE[0].world;
         this.playerStats = { max_health: 5 };
         this.lastTime = 0;
         this.accumulator = 0;
@@ -110,11 +112,14 @@ export class Game {
     }
 
     startOrRestart() {
+        clearTimeout(this.transitionTimer);
+        this.transitionTimer = null;
         this.audio.init();
         this.ui.hideOverlay();
         this.score = 0;
         this.coinsCollected = 0;
         this.currentLevel = this.initialLevel;
+        this.currentWorld = this.initialWorld;
         this.elapsedTime = 0;
         this.totalElapsedTime = 0;
         this.timerStartedAt = performance.now();
@@ -122,7 +127,7 @@ export class Game {
         this.accumulator = 0;
         this.deathEffectTimer = 0;
         this.player.resetStats(this.playerStats);
-        this.loadLevel(this.initialLevel);
+        this.loadLevel(this.initialLevel, this.initialWorld);
         this.state = GAME_STATES.PLAYING;
         if (!this.animationId) this.animationId = requestAnimationFrame(this.loop);
     }
@@ -131,11 +136,21 @@ export class Game {
         this.startOrRestart();
     }
 
-    loadLevel(levelNumber) {
-        if (!LEVELS[levelNumber]) return false;
+    getWorldName(worldId = this.currentWorld) {
+        return WORLDS[worldId].name;
+    }
+
+    getProgressLevel() {
+        // Keep the leaderboard's numeric level field unique across worlds.
+        return getLevelIndex(this.currentWorld, this.currentLevel) + 1;
+    }
+
+    loadLevel(levelNumber, worldId = this.currentWorld) {
+        if (!WORLDS[worldId]?.levels[levelNumber]) return false;
         
-        const definition = getLevelDefinition(levelNumber);
+        const definition = getWorldLevelDefinition(worldId, levelNumber);
         this.currentLevel = levelNumber;
+        this.currentWorld = worldId;
         this.particles.clear();
         this.entityController.entities.length = 0;
         this.powerUpController.clear();
@@ -173,17 +188,30 @@ export class Game {
     }
 
     requestLevelTransition() {
-        if (this.state !== GAME_STATES.PLAYING || this.currentLevel >= 6 || this.transitionTimer) return;
+        if (this.state !== GAME_STATES.PLAYING || this.transitionTimer) return;
+        const next = getNextLevel(this.currentWorld, this.currentLevel);
+        if (!next) {
+            this.finishAdventure();
+            return;
+        }
         this.state = GAME_STATES.TRANSITION;
         this.effects.coin();
         this.transitionTimer = setTimeout(() => {
             this.transitionTimer = null;
-            const success = this.loadLevel(this.currentLevel + 1);
+            GX_SDK_HOOKER.gameLoadLevelEvent(this.getProgressLevel());
+            const success = this.loadLevel(next.level, next.world);
             if (success === true) {
                 this.state = GAME_STATES.PLAYING;
-                GX_SDK_HOOKER.gameLoadLevelEvent(this.currentLevel - 1);
             }
         }, 1500);
+    }
+
+    finishAdventure() {
+        this.effects.win();
+        this.timerStartedAt = 0;
+        this.state = GAME_STATES.VICTORY;
+        this.ui.showOverlay('Victory!', `You completed every world and saved the festival!<br/>Time: ${this.getFormattedTime()}<br/>Total Time: ${this.getFormattedTime(this.totalElapsedTime)}<br/>Score: ${this.score}<br/>Game by <b style="color: red">Nicholas Lim</b> and <b style="color: red">Chan Guo Xin</b>`, 'Play Again');
+        GX_SDK_HOOKER.gameLoadLevelEvent(this.getProgressLevel());
     }
 
     beginDeathSequence() {
@@ -222,12 +250,9 @@ export class Game {
         this.powerUpController.resolvePlayer(this.player, context);
         this.world.blockEntities = this.world.blockEntities.filter(entity => !entity.markedForDeletion);
 
-        if (this.currentLevel === 6 && this.entityController.entities.length === 0 && this.state === GAME_STATES.PLAYING) {
-            this.effects.win();
-            this.timerStartedAt = 0;
-            this.state = GAME_STATES.VICTORY;
-            this.ui.showOverlay('Victory!', `You defeated the King and saved the festival!<br/>Time: ${this.getFormattedTime()}<br/>Total Time: ${this.getFormattedTime(this.totalElapsedTime)}<br/>Score: ${this.score}<br/>Game by <b style="color: red">Nicholas Lim</b> and <b style="color: red">Chan Guo Xin</b>`, 'Play Again');
-            GX_SDK_HOOKER.gameLoadLevelEvent()
+        const definition = getWorldLevelDefinition(this.currentWorld, this.currentLevel);
+        if (definition.completion === 'defeatEnemies' && this.entityController.entities.length === 0 && this.state === GAME_STATES.PLAYING) {
+            this.requestLevelTransition();
         }
         this.ui.update(this.player, this);
     }
@@ -243,7 +268,7 @@ export class Game {
             this.elapsedTime += deltaTime;
             this.totalElapsedTime += deltaTime;
 
-            const level_definition = getLevelDefinition(this.currentLevel);
+            const level_definition = getWorldLevelDefinition(this.currentWorld, this.currentLevel);
             level_definition.update?.({...this, level_definition});
 
             this.playerController.update(this.player, this);
@@ -281,7 +306,7 @@ export class Game {
         ctx.shadowBlur = 0;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, this.width, this.height);
-        this.background.draw({ width: this.width, height: this.height, camera: this.camera, level: this.currentLevel, definition: LEVELS[this.currentLevel] });
+        this.background.draw({ width: this.width, height: this.height, camera: this.camera, level: this.currentLevel, definition: getWorldLevelDefinition(this.currentWorld, this.currentLevel) });
 
         ctx.save();
         ctx.translate(this.width / 2, this.height / 2);
@@ -302,9 +327,10 @@ export class Game {
             ctx.fillStyle = 'rgba(0,0,0,0.85)';
             ctx.fillRect(0, 0, this.width, this.height);
             ctx.fillStyle = '#FCD34D';
-            ctx.font = '50px Fredoka One';
+            ctx.font = `${Math.min(50, this.width / 20)}px Fredoka One`;
             ctx.textAlign = 'center';
-            ctx.fillText(`Entering Realm ${this.currentLevel + 1}...`, this.width / 2, this.height / 2);
+            const next = getNextLevel(this.currentWorld, this.currentLevel);
+            ctx.fillText(`Entering World ${this.getWorldName(next.world)} — Level ${next.level}...`, this.width / 2, this.height / 2, this.width - 40);
         }
 
         this.drawDeathEffect();

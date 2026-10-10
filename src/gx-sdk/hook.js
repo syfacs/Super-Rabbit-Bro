@@ -50,7 +50,7 @@ export class GX_SDK_HOOKER {
     });
   }
   static gameLoadLevelEvent(prevLevel) {
-    if (this.gameInstance.initialLevel === this.gameInstance.currentLevel)
+    if (prevLevel === undefined && this.gameInstance.initialWorld === this.gameInstance.currentWorld && this.gameInstance.initialLevel === this.gameInstance.currentLevel)
       return;
     if (
       this.gameInstance.state === GAME_STATES.GAMEOVER ||
@@ -60,7 +60,7 @@ export class GX_SDK_HOOKER {
 
     const score = this.gameInstance.score;
     const coins = this.gameInstance.coinsCollected;
-    const level = prevLevel ?? this.gameInstance.currentLevel;
+    const level = prevLevel ?? this.gameInstance.getProgressLevel();
     const health = this.gameInstance.player.health;
     const time = this.gameInstance.getElapsedTime();
 

@@ -4,6 +4,7 @@ export class UIController {
         this.score = document.getElementById('score-display');
         this.coins = document.getElementById('coin-display');
         this.level = document.getElementById('level-display');
+        this.world = document.getElementById('world-display');
         this.timer = document.getElementById('timer-display');
         this.overlay = document.getElementById('screen-overlay');
         this.title = document.getElementById('overlay-title');
@@ -17,6 +18,7 @@ export class UIController {
         this.score.textContent = game.score;
         this.coins.textContent = game.coinsCollected;
         this.level.textContent = game.currentLevel;
+        if (this.world) this.world.textContent = game.getWorldName();
         if (this.timer) this.timer.textContent = game.getFormattedTime();
     }
 

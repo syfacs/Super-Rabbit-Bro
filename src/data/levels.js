@@ -235,6 +235,7 @@ export const LEVELS = Object.freeze({
         ],
     },
     6: {
+        completion: 'defeatEnemies',
         on_init({ world, player, level_definition }) {
             level_definition._spawnedHealth = 0;
             level_definition._startTimer = 0;
@@ -292,6 +293,33 @@ export const LEVELS = Object.freeze({
         enemies: [enemy(1200, 650, ENTITY_TYPES.BOSS)],
     },
 });
+
+// World 2 starts its own level numbering at 1.
+export const WORLD_2_LEVELS = Object.freeze({
+    1: {
+        music: 'audio/VS Sky - Mario vs Luigi Online OST.mp3',
+        backgroundTheme: 3,
+        parallax: [],
+        bounds: { minX: 0, maxX: 2800, minY: 0, maxY: 900 },
+        spawn: { x: 100, y: 500 },
+        platforms: [
+            platform(-100, 600, 700, 400, PLATFORM_TYPES.CLOUD),
+            platform(750, 520, 350, 40, PLATFORM_TYPES.CLOUD),
+            platform(1250, 440, 350, 40, PLATFORM_TYPES.CLOUD),
+            platform(1750, 520, 350, 40, PLATFORM_TYPES.CLOUD),
+            platform(2250, 600, 650, 400, PLATFORM_TYPES.CLOUD),
+        ],
+        blocks: [
+            ...arcCoins(220, 530, 5, 55),
+            ...arcCoins(1280, 370, 5, 55),
+            block(2600, 480, BLOCK_TYPES.PORTAL),
+        ],
+        powerUps: [powerUp(1850, 460, POWERUP_TYPES.HEALTH)],
+        enemies: [enemy(1370, 400, ENTITY_TYPES.WALKER, 40, 40, { cvx: 1, maxMovement: 100 })],
+    },
+});
+
+export const WORLD_LEVELS = Object.freeze({ 1: LEVELS, 2: WORLD_2_LEVELS });
 
 function arcCoins(startX, y, count, spacing) {
     return Array.from({ length: count }, (_, i) => ({
